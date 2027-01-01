@@ -10,7 +10,9 @@ import { createChronicle } from './layouts/chronicle';
 import { createCompact } from './layouts/compact';
 import { createOrbit } from './layouts/orbit';
 import { createOverview } from './layouts/overview';
+import { paintRoot } from './palette';
 import { QuestPanel } from './questPanel';
+import { ThemeMenu } from './themeMenu';
 import { language, t } from '../i18n';
 
 export type { DashboardActions } from './context';
@@ -35,6 +37,7 @@ export class Dashboard {
   /** Folded in the main view, an open row of buttons in the others. */
   private readonly views = el('details', { class: 'lx-views', onfocusout: (e: FocusEvent) => this.foldViews(e.relatedTarget as Node | null) }, el('summary', {}, t('Виды', 'Views')), this.switcher);
   private readonly top = el('header', { class: 'lx-top' }, el('span', { class: 'lx-brand' }, 'DayPlanet'), this.views);
+  private readonly themes: ThemeMenu;
   private readonly tipBox = el('div', { class: 'lx-tip', hidden: true });
   private readonly quests: QuestPanel;
   private readonly goalPanel: GoalPanel;
@@ -59,8 +62,12 @@ export class Dashboard {
       if (e.key !== 'Escape') return;
       if (this.ui.deed) this.set({ deed: null });
       this.foldViews(null);
+      this.themes.fold();
     });
+    this.themes = new ThemeMenu(actions.setTheme);
+    paintRoot(this.root);
     if (actions.openCalendar) this.top.append(el('button', { type: 'button', class: 'lx-link', 'data-key': 'calendar', onclick: () => actions.openCalendar?.() }, t('Календарь', 'Calendar')));
+    this.top.append(this.themes.root);
     this.mount();
     this.resizer.observe(this.root);
   }
@@ -73,6 +80,13 @@ export class Dashboard {
     this.follow(before);
     if (isNewLayout) this.mount();
     else this.render();
+  }
+
+  /** After a change of theme: the same page in other colours. */
+  repaint(): void {
+    paintRoot(this.root);
+    this.themes.update();
+    this.update(this.state);
   }
 
   notifyWriting(): void {

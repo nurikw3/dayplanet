@@ -7,7 +7,7 @@ import { fakeApp } from './obsidianMock';
 const askClaude = vi.hoisted(() => vi.fn());
 vi.mock('../src/llm/claudeCli', () => ({ askClaude }));
 
-const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
+const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', theme: 'plum', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
 const NOTES = {
   '28.12.26.md': 'Опять отложил статью.', '29.12.26.md': 'Градиенты сошлись.', 'сон/29.12.26.md': 'Восемь часов сна.',
   '01.01.27.md': 'Статья подождёт.', '20.12.26.md': 'старая запись', '02.01.27.md': 'опечатка из будущего', 'resume.md': 'секретное резюме',

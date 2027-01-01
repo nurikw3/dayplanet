@@ -3,6 +3,7 @@ import { paintMoon, type Disc } from './paint';
 import { clamp, noise } from './scene';
 import { MARKS, type Streak } from '../../core/streaks';
 import type { StreakLook } from '../../core/types';
+import { theme } from '../palette';
 
 /** A streak in the colour of its skill. The first one is the diary. */
 export interface SkyStreak extends Pick<Streak, 'days' | 'marks' | 'isPaused'> { readonly color: string }
@@ -15,9 +16,7 @@ interface Point { readonly x: number; readonly y: number; readonly isBack: boole
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const threshold = (x: number, y: number): number => BAYER[(y & 3) * 4 + (x & 3)]! / 16;
-const SPACE_RGB: RGB = [36, 29, 43];
 const GLOW: RGB = [190, 255, 225];
-const UNLIT = '#4A4054';
 const TURN = Math.PI * 2;
 /** On a planet smaller than this, lines are one pixel wide. */
 const SMALL = 30;
@@ -48,7 +47,7 @@ const rings: Painter = (pen, streaks, disc, _time, isBack) => {
       const isLit = marks[Math.floor(day)] === true;
       // The empty part would only clutter the planet, so it shows beside it.
       if (!isLit && Math.hypot(p.x - disc.cx, p.y - disc.cy) < disc.r + 1) continue;
-      pen.fillStyle = isLit ? color : UNLIT;
+      pen.fillStyle = isLit ? color : theme().dim;
       pen.fillRect(p.x, p.y, 1, isLit && disc.r > SMALL ? 2 : 1);
     }
   });
@@ -63,13 +62,14 @@ const satellites: Painter = (pen, streaks, disc, time, isBack) => streaks.forEac
   const [reach, flat, tilt, start, speed] = PATHS[i % PATHS.length]!;
   const at = orbit(disc, reach, flat, tilt);
   const rgb = toRgb(color);
+  const space = toRgb(theme().bg);
   const head = start + time * speed;
   const length = Math.min(MARKS, days) * TAIL_PER_DAY;
   for (let s = 0; s < TAIL_STEPS; s += 1) {
     const t = s / TAIL_STEPS;
     const p = at(head - t * length);
     if (p.isBack !== isBack || threshold(p.x, p.y) < t * 0.8 + (isPaused ? 0.3 : 0)) continue;
-    pen.fillStyle = mix(rgb, SPACE_RGB, t * 0.6);
+    pen.fillStyle = mix(rgb, space, t * 0.6);
     pen.fillRect(p.x, p.y, 1, t < 0.35 && disc.r > SMALL ? 2 : 1);
   }
   const p = at(head);

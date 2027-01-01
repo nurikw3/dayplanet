@@ -2,7 +2,7 @@ import { calendarDays, monthCells, monthOf, shiftMonth, skillDays, type Calendar
 import { formatDay, whenText } from '../core/dates';
 import type { LifeState } from '../core/types';
 import { daysText, el } from './dom';
-import { colorAt } from './palette';
+import { colorAt, paintRoot } from './palette';
 import { language, t } from '../i18n';
 
 const MAX_ITEMS = 4;
@@ -20,6 +20,7 @@ export class Calendar {
 
   constructor(private state: LifeState, noteDays: readonly string[], private readonly openDay: (date: string, quote?: string) => void) {
     this.month = monthOf(state.today);
+    paintRoot(this.root);
     this.update(state, noteDays);
   }
 
@@ -31,6 +32,8 @@ export class Calendar {
     if (!state.skills.some((s) => s.id === this.only)) this.only = null;
     this.render();
   }
+
+  repaint(): void { paintRoot(this.root); this.render(); }
 
   private render(): void {
     const focused = this.root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.key : undefined;

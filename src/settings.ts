@@ -2,6 +2,7 @@ import { Notice, PluginSettingTab, Setting, type App } from 'obsidian';
 import { defaultSkills, formatSkills, parseSkills } from './core/skills';
 import type { LayoutId, Skill, StreakLook } from './core/types';
 import type DayPlanetPlugin from './main';
+import { DEFAULT_THEME, type ThemeId } from './ui/palette';
 import { t, type LanguageChoice } from './i18n';
 
 export interface LifeSettings {
@@ -9,6 +10,7 @@ export interface LifeSettings {
   readonly language: LanguageChoice;
   readonly layout: LayoutId;
   readonly streakLook: StreakLook;
+  readonly theme: ThemeId;
   readonly title: string;
   readonly orbit: readonly string[];
   readonly skills: readonly Skill[];
@@ -21,7 +23,7 @@ export interface LifeSettings {
 export const DEFAULT_FOLDER = 'DayPlanet';
 /** The language has to be known first: the skills are named in it. */
 export const defaultSettings = (): LifeSettings => ({
-  folder: DEFAULT_FOLDER, language: 'auto', layout: 'compact', streakLook: 'rings', title: '', orbit: [], skills: defaultSkills(), model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false,
+  folder: DEFAULT_FOLDER, language: 'auto', layout: 'compact', streakLook: 'rings', theme: DEFAULT_THEME, title: '', orbit: [], skills: defaultSkills(), model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false,
 });
 
 export class LifeSettingTab extends PluginSettingTab {

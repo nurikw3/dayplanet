@@ -28,6 +28,8 @@ DayPlanet is an [Obsidian](https://obsidian.md) plugin that turns your daily not
 
 **A calendar in the colours of your skills.** It opens in a window of its own or stands in the sidebar. Every day shows what you did, and a click opens the note at those words.
 
+**Six sets of colours.** The small coloured square at the top changes the sky, the planet and the skills at once: Plum, Graphite, Forest, Space, Sunset and the light Paper.
+
 **Everything else a day needs.** Quests in plain words (`buy running shoes !! tomorrow`), daily habits with streaks that forgive a missed day, hours per skill, and chapters in which Claude shows what repeats over a week or a month.
 
 ![Today, Growth and Goals on one page](docs/scroll.gif)

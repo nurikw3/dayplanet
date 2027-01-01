@@ -3,6 +3,7 @@ import { whenText } from '../core/dates';
 import type { OwnAward } from '../core/types';
 import type { DashContext, GlobeCache } from './context';
 import { el, present } from './dom';
+import { theme } from './palette';
 import { goalKey } from './goalPanel';
 import type { AwardPoint } from './hero/awardRing';
 import { clamp, type RGB } from './hero/scene';
@@ -20,7 +21,6 @@ export interface AwardActions {
   openFile(): void;
 }
 
-const NO_SKILL = '#F0E6CD';
 const [TILE_WIDTH, TILE_HEIGHT] = [17, 16];
 /** Names fade out on the way behind the planet. In a narrow window only the nearest ones have room. */
 const FADE = [-0.45, 0.1] as const;
@@ -90,7 +90,7 @@ export class AwardPage {
   destroy(): void { this.stage.destroy(); }
 
   private flying(): Award[] { return flyingAwards(this.awards, this.ctx.state.orbit); }
-  private colorOf(award: Award): string { return this.ctx.skills.find((s) => s.id === award.skill)?.color ?? NO_SKILL; }
+  private colorOf(award: Award): string { return this.ctx.skills.find((s) => s.id === award.skill)?.color ?? theme().ink; }
 
   /** Names are ordinary text over the picture: they stay sharp, can be clicked and read aloud. */
   private follow(points: readonly AwardPoint[]): void {
@@ -164,7 +164,7 @@ export class AwardPage {
     this.opener.hidden = isEmpty;
     this.file.hidden = isEmpty;
     this.opener.setAttribute('aria-expanded', String(!this.form.hidden));
-    const rgb = toRgb(this.ctx.skills.find((s) => s.id === this.skill.value)?.color ?? NO_SKILL);
+    const rgb = toRgb(this.ctx.skills.find((s) => s.id === this.skill.value)?.color ?? theme().ink);
     this.kinds.replaceChildren(...AWARD_KINDS.map((kind) => el('button', {
       type: 'button', 'data-key': `award-kind-${kind}`, title: spriteTitle(kind), 'aria-label': spriteTitle(kind), 'aria-pressed': String(kind === this.kind), onclick: () => { this.kind = kind; this.ctx.set({}); },
     }, picture(kind, rgb))));

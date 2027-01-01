@@ -2,6 +2,7 @@ import { toRgb } from './globe';
 import type { Disc } from './paint';
 import { clamp } from './scene';
 import { paintSprite, spriteSize, type SpriteName } from './sprites';
+import { theme } from '../palette';
 
 export interface AwardMoon { readonly id: string; readonly sprite: SpriteName; readonly color: string }
 /** The middle of an award in CSS pixels. `depth` goes from -1 behind the planet to 1 in front of it. */
@@ -107,7 +108,7 @@ export class AwardRing {
 const scaleAt = (depth: number): number => lerp(FAR, NEAR, (depth + 1) / 2);
 
 function paintPath(ctx: CanvasRenderingContext2D, { cx, cy }: Disc, rx: number, ry: number, isBack: boolean): void {
-  ctx.fillStyle = isBack ? '#4A4054' : '#6F6179';
+  ctx.fillStyle = isBack ? theme().dim : theme().mute;
   for (let i = 0; i < DOTS; i += 1) {
     const angle = (i / DOTS) * TURN;
     if (Math.sin(angle) < 0 !== isBack) continue;

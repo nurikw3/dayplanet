@@ -2,6 +2,7 @@ import type { Deed } from '../../core/deeds';
 import type { GoalSite } from '../../core/goals';
 import { clamp, hashText, noise, type HeroSkill, type RGB } from './scene';
 import { GOAL_SPRITES, landmarkOf, type SpriteName } from './sprites';
+import { theme } from '../palette';
 
 export const TEX_W = 256;
 export const TEX_H = 128;
@@ -20,8 +21,6 @@ const FIT_STEPS = 40;
 const FIT_STRIDE = 3;
 
 export type { RGB } from './scene';
-const DEEP: RGB = [38, 46, 92];
-const SHALLOW: RGB = [58, 84, 140];
 
 /** Longitude and latitude as fractions of the texture, 0..1. */
 export interface Place { readonly lon: number; readonly lat: number }
@@ -220,12 +219,13 @@ export function buildGlobe(skills: readonly HeroSkill[], deeds: readonly Deed[],
   const land = Array.from({ length: TEXELS }, (_, i) => i).filter((i) => height[i]! >= sea);
   const owner = land.length ? divideLand(land, skills, total) : new Int8Array(TEXELS).fill(-1);
   const colors = skills.map((s) => toRgb(s.color));
+  const { shallow, deep } = theme();
   const rgb = new Uint8Array(TEXELS * 3);
   for (let i = 0; i < TEXELS; i += 1) {
     const above = height[i]! - sea;
     const own = owner[i]!;
     const tone = above < 0.012 ? 1.16 : above < 0.05 ? 0.98 : above < 0.1 ? 0.82 : 0.66;
-    rgb.set(own < 0 ? (above > -0.03 ? SHALLOW : DEEP) : colors[own]!.map((c) => clamp(c * tone, 0, 255)), i * 3);
+    rgb.set(own < 0 ? (above > -0.03 ? shallow : deep) : colors[own]!.map((c) => clamp(c * tone, 0, 255)), i * 3);
   }
   const ids = skills.map((s) => s.id);
   const lights = settle(deeds.filter((d) => !landmarkOf(d)), owner, ids);

@@ -1,8 +1,7 @@
 .lx {
-  --bg: #241D2B; --panel: #2D2536; --ink: #F0E6CD; --ink-2: #B3A6B5; --line: #453A50; --mute: #6F6179;
-  --accent: #F0E6CD; --on-accent: #241D2B; --heat: #8FCB62; --alarm: #FF8F7A;
+  /* The colours come from palette.ts, which gives them to every window. */
   --body: 'LX Mono', ui-monospace, monospace; --display: 'LX Pixel', 'LX Mono', monospace; --display-weight: 500;
-  --radius: 0px; --control-radius: 0px; --border: 2px solid var(--line); --shadow: 6px 6px 0 #1A1520;
+  --radius: 0px; --control-radius: 0px; --border: 2px solid var(--line); --shadow: 6px 6px 0 var(--shade);
   /* Obsidian pops up every aria-label on hover; ours are for screen readers, and charts have their own tips. */
   --no-tooltip: true;
   position: relative; container-type: inline-size; min-height: 100%;
@@ -197,14 +196,14 @@
 .lx .lx-title { text-align: left; font-weight: 500; letter-spacing: 0; line-height: 1.4; font-size: clamp(26px, 3.6cqi, 48px); }
 .lx :is(.lx-status, .lx-level-bar, .lx-facts) { text-align: left; }
 .lx .lx-status { font-size: 13px; }
-.lx .lx-card { box-shadow: 6px 6px 0 #1A1520; }
+.lx .lx-card { box-shadow: 6px 6px 0 var(--shade); }
 .lx .lx-meter { height: 10px; border-radius: 0; }
 .lx .lx-meter > span { border-radius: 0; background: repeating-linear-gradient(90deg, var(--skill, var(--heat)) 0 8px, transparent 8px 10px); }
 .lx :is(.lx-bar, .lx-quest input, .lx-gains li > i, .lx-shift > i, h3 i) { border-radius: 0; }
 .lx .lx-line { stroke-linejoin: miter; stroke-linecap: square; }
 .lx .lx-cell { rx: 0; }
 .lx .lx-tip { border-radius: 0; }
-.lx .lx-update { --accent: #8FCB62; }
+.lx .lx-update { --accent: var(--heat); }
 
 /* Stakes */
 .lx-quest-xp { text-align: right; white-space: nowrap; }

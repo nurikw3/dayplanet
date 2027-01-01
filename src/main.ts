@@ -5,6 +5,7 @@ import type { LifeState } from './core/types';
 import { DiaryReader } from './reader';
 import { LifeSettingTab, defaultSettings, type LifeSettings } from './settings';
 import { chapterBody } from './ui/chapterCard';
+import { setTheme, type ThemeId } from './ui/palette';
 import { reviewCard } from './ui/reviewCard';
 import { LifeStore } from './vault/lifeStore';
 import { dateNewNote } from './vault/newNote';
@@ -25,6 +26,7 @@ export default class DayPlanetPlugin extends Plugin {
     const saved = (await this.loadData()) as Partial<LifeSettings> | null;
     setLanguage(languageFrom(saved?.language ?? 'auto', getLanguage()));
     this.settings = { ...defaultSettings(), ...saved };
+    setTheme(this.settings.theme);
     this.day = this.store.today();
     this.registerView(VIEW_TYPE, (leaf) => new LifeView(leaf, this));
     this.registerView(CALENDAR_TYPE, (leaf) => new CalendarView(leaf, this));
@@ -59,6 +61,13 @@ export default class DayPlanetPlugin extends Plugin {
     this.settings = { ...this.settings, ...patch };
     await this.saveData(this.settings);
     await this.refreshViews();
+  }
+
+  async changeTheme(theme: ThemeId): Promise<void> {
+    setTheme(theme);
+    this.settings = { ...this.settings, theme };
+    [...this.views(), ...this.calendars()].forEach((view) => view.repaint());
+    await this.saveData(this.settings);
   }
 
   /** Open dashboards are built anew, because their buttons and fields are named once. */

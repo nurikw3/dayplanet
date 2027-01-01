@@ -1,12 +1,14 @@
 import { periodName } from '../../core/chapters';
+import { compareDays } from '../../core/compare';
 import { formatDay } from '../../core/dates';
 import { hoursText } from '../../core/hours';
 import { todayQuests } from '../../core/quests';
 import { habitKey } from '../../core/streaks';
 import type { Quest } from '../../core/types';
 import { gainXp } from '../../core/xp';
+import { activityCard } from '../activityCard';
 import { AwardPage } from '../awardPage';
-import { deedCard, drawCharts, growthCard, hoverTip, lastReview, levelBar, levelTitle, pick, reviewSection, skillStrip } from '../cards';
+import { compareCard, deedCard, drawCharts, growthCard, hoverTip, lastReview, levelBar, levelTitle, pick, reviewSection, skillStrip } from '../cards';
 import { chapterCard } from '../chapterCard';
 import { GlobeCache, skyAt, type DashContext, type Layout, type SideTab, type UiState } from '../context';
 import { daysText, el, present, signed } from '../dom';
@@ -17,11 +19,12 @@ import { hoursCard } from '../hoursCard';
 import { hoursIn } from '../hoursChart';
 import { PageScroll } from '../pageScroll';
 import { removeButton } from '../removeButton';
+import { versusCard } from '../versusCard';
 import { quoted, t } from '../../i18n';
 
 type Page = 'today' | 'growth' | 'goals' | 'awards';
-type Fold = 'review' | 'quests' | 'echo' | 'hours' | 'chapter';
-const FOLD_PAGE: Record<Fold, Page> = { review: 'today', quests: 'today', echo: 'today', hours: 'growth', chapter: 'goals' };
+type Fold = 'review' | 'quests' | 'activity' | 'echo' | 'hours' | 'chapter';
+const FOLD_PAGE: Record<Fold, Page> = { review: 'today', quests: 'today', activity: 'today', echo: 'today', hours: 'growth', chapter: 'goals' };
 
 const pageOptions = (): readonly (readonly [Page, string])[] => [['today', t('Сегодня', 'Today')], ['growth', t('Рост', 'Growth')], ['goals', t('Цели', 'Goals')], ['awards', t('Достижения', 'Awards')]];
 /** Where a tab of the other views lives here. */
@@ -74,13 +77,16 @@ export function createCompact(first: DashContext): Layout {
       isOpen && card());
   };
 
+  /** Last year's January must not pass for this one. */
+  const dayWithYear = (date: string): string => (date.slice(0, 4) === ctx.state.today.slice(0, 4) ? formatDay(date) : `${formatDay(date)} ${date.slice(0, 4)}`);
+
   const daySummary = (): HTMLElement => {
     const review = lastReview(ctx);
     if (!review) return el('section', {}, el('h3', {}, t('Сегодня', 'Today')), el('p', { class: 'lx-empty' }, t('Здесь появится итог последней записи.', 'The summary of your latest entry will appear here.')));
     if (isUnfolded('review')) return el('section', {}, el('p', { class: 'lx-compact-links' }, link('fold-review', t('Свернуть разбор', 'Fold review'), toggle('review'), true)), reviewSection(ctx, review));
     const deeds = ctx.deeds.filter((d) => d.date === review.date);
     return el('section', {},
-      el('h3', {}, review.date === ctx.state.today ? t('Сегодня', 'Today') : t(`Последняя запись: ${formatDay(review.date)}`, `Latest entry: ${formatDay(review.date)}`)),
+      el('h3', {}, review.date === ctx.state.today ? t('Сегодня', 'Today') : t(`Последняя запись: ${dayWithYear(review.date)}`, `Latest entry: ${dayWithYear(review.date)}`)),
       el('p', { class: 'lx-compact-lead' }, review.headline),
       el('ul', {}, ...deeds.slice(0, MAX_DEEDS).map(({ id, gain }) => el('li', {},
         el('button', { type: 'button', class: 'lx-compact-deed', 'data-key': `brief-${id}`, 'aria-pressed': String(id === ctx.ui.deed), onclick: () => ctx.set({ focus: gain.skill, deed: id === ctx.ui.deed ? null : id }) },
@@ -112,6 +118,13 @@ export function createCompact(first: DashContext): Layout {
     return el('section', {}, el('h3', {}, t('Квесты на сегодня', 'Quests for today')),
       rows.length ? el('div', { class: 'lx-compact-quests' }, ...rows.map(questRow)) : el('p', { class: 'lx-empty' }, t('На сегодня ничего не назначено.', 'Nothing planned for today.')),
       el('p', { class: 'lx-compact-links' }, link('fold-quests', rest, toggle('quests'), false), link('brief-add', t('Добавить', 'Add'), toggle('quests', 'quest-text'))));
+  };
+
+  const activity = (): HTMLElement | null => {
+    const isOpen = isUnfolded('activity');
+    const card = activityCard(ctx, link('fold-activity', isOpen ? t('Свернуть', 'Fold') : t('Подробнее', 'More'), toggle('activity'), isOpen));
+    if (isOpen) card?.append(el('div', { class: 'lx-active-more' }, compareDays(ctx.state.reviews, ctx.state.skills) && versusCard(ctx.state, ctx.colorOf), compareCard(ctx)));
+    return card;
   };
 
   const echo = (): HTMLElement | null => {
@@ -153,13 +166,14 @@ export function createCompact(first: DashContext): Layout {
       stage.setGlobes([{ ...planet, sky: skyAt(ctx) }], true);
       stage.select(ctx.ui.deed, ctx.ui.focus);
       answer.replaceChildren(...present(deedCard(ctx) ?? el('div', { class: 'lx-compact-level' }, levelTitle(ctx), levelBar(ctx))));
-      today.replaceChildren(...present(daySummary(), questSummary(), echo()));
+      today.replaceChildren(...present(daySummary(), questSummary(), activity(), echo()));
       growth.replaceChildren(...growthCards());
       goals.replaceChildren(goalsCard(ctx), chapter());
       awards.render(ctx);
     },
     measure(next) {
       drawCharts(next, pages);
+      drawCharts(next, today);
       scroll.restore();
       const [id, isOpening] = [target, isFirst];
       [target, isFirst] = [null, false];

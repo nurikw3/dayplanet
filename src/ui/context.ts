@@ -11,7 +11,7 @@ import type { GoalActions, GoalPanel } from './goalPanel';
 import { buildGlobe, type Globe } from './hero/globe';
 import type { HeroSkill } from './hero/scene';
 import type { Sky } from './hero/streakSky';
-import { colorAt } from './palette';
+import { colorAt, theme, themeId, type ThemeId } from './palette';
 import type { QuestActions, QuestPanel } from './questPanel';
 
 export interface DashboardActions {
@@ -26,6 +26,8 @@ export interface DashboardActions {
   writeChapter(id: string): void;
   setLayout(layout: LayoutId): void;
   setStreakLook(look: StreakLook): void;
+  /** Saves the chosen colours and repaints every window. */
+  setTheme(theme: ThemeId): void;
   /** Saves a correction of the user. Resolves when the dashboard already shows it. */
   editReview(date: string, change: (review: Review) => Review): Promise<void>;
   readonly quests: QuestActions;
@@ -99,14 +101,13 @@ export const contextData = (state: LifeState): Pick<DashContext, 'state' | 'ledg
 
 /** More around one planet could not be told apart. */
 const MAX_HABITS = 4;
-const DIARY_COLOR = '#F0E6CD';
 
 /** The diary and the longest daily quests, as they stood on a day. */
 export function skyAt(ctx: DashContext, date = ctx.state.today): Sky {
   const { entries, quests, today, streakLook } = ctx.state;
   const { diary, habits } = date === today ? ctx.streaks : streaksOf(entries, quests, date);
   const longest = [...habits].sort((a, b) => b.days - a.days).slice(0, MAX_HABITS);
-  return { look: streakLook, streaks: [{ ...diary, color: DIARY_COLOR }, ...longest.map((h) => ({ ...h, color: h.skill ? ctx.colorOf(h.skill) : DIARY_COLOR }))] };
+  return { look: streakLook, streaks: [{ ...diary, color: theme().ink }, ...longest.map((h) => ({ ...h, color: h.skill ? ctx.colorOf(h.skill) : theme().ink }))] };
 }
 
 const MAX_CACHED = 60;
@@ -119,7 +120,7 @@ export class GlobeCache {
     const skills = skillsAt(ctx.state, ctx.ledger, date);
     const deeds = date ? ctx.deeds.filter((d) => d.date <= date) : ctx.deeds;
     const goals = goalSites(ctx.goals, ctx.state.today, date);
-    const key = `${skills.map((s) => `${s.id}${s.xp}`).join()}|${deeds.map((d) => `${d.id}${d.gain.depth}`).join()}|${goals.map((g) => `${g.id}${g.skill}${g.stage}${g.since}`).join()}`;
+    const key = `${themeId()}|${skills.map((s) => `${s.id}${s.xp}`).join()}|${deeds.map((d) => `${d.id}${d.gain.depth}`).join()}|${goals.map((g) => `${g.id}${g.skill}${g.stage}${g.since}`).join()}`;
     const globe = this.known.get(key) ?? buildGlobe(skills, deeds, goals);
     if (this.known.size > MAX_CACHED) this.known.clear();
     this.known.set(key, globe);

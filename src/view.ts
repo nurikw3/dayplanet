@@ -34,6 +34,7 @@ export class LifeView extends ItemView {
       writeChapter: (id) => guard(reader.writeChapter(id)),
       setLayout: (layout) => guard(plugin.saveSettings({ layout })),
       setStreakLook: (streakLook) => guard(plugin.saveSettings({ streakLook })),
+      setTheme: (theme) => guard(plugin.changeTheme(theme)),
       editReview: async (date, change) => { await store.editReview(date, change); await this.refresh(); },
       quests: {
         add: async (input, skill, goal) => { await store.addQuest(input, skill, goal); await this.refresh(); },
@@ -91,6 +92,7 @@ export class LifeView extends ItemView {
     const notice = new Notice(content, UNDO_MS);
   }
 
+  repaint(): void { this.dashboard?.repaint(); }
   async refresh(): Promise<void> { this.dashboard?.update(await this.plugin.state()); }
   /** The scene livens up while the user writes in a note next to it. */
   notifyWriting(): void { this.dashboard?.notifyWriting(); }

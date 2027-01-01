@@ -4,8 +4,8 @@
 .lx .lx-hero-body { align-items: stretch; width: min(46%, 580px); margin: 0 5% 0 auto; }
 .lx :is(.lx-title, .lx-status, .lx-level-bar) { text-align: left; }
 .lx :is(.lx-facts, .lx-reader) { justify-content: flex-start; text-align: left; }
-.lx .lx-update { --accent: #8FCB62; }
-.lx .lx-update:disabled { opacity: 1; background: #3C4437; border-color: #3C4437; color: var(--ink-2); }
+.lx .lx-update { --accent: var(--heat); }
+.lx .lx-update:disabled { opacity: 1; background: var(--rest); border-color: var(--rest); color: var(--ink-2); }
 .lx-hero-note { position: absolute !important; left: 28px; bottom: 20px; width: min(44%, 520px); }
 .lx .lx-hero-note .lx-caption { padding: 0; }
 .lx .lx-hero-note .lx-deed { box-shadow: var(--shadow); }
@@ -47,7 +47,7 @@
 .lx-moon-name { padding: 0 6px; background: var(--bg); font-weight: 700; }
 .lx-moon-level { padding: 0 6px; background: var(--bg); color: var(--ink-2); font-size: 12px; }
 .lx .lx-moon { transition: none; }
-.lx .lx-moon:hover .lx-moon-name, .lx .lx-moon[aria-pressed='true'] .lx-moon-name { background: var(--skill); color: #17121C; }
+.lx .lx-moon:hover .lx-moon-name, .lx .lx-moon[aria-pressed='true'] .lx-moon-name { background: var(--skill); color: var(--bg); }
 .lx-orbit-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .lx-orbit-main .lx-sky { flex: 1; }
 .lx .lx-orbit-foot { padding: 4px 28px 20px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 28px; }

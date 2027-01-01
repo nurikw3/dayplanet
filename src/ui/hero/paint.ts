@@ -1,15 +1,14 @@
 import { TEX_H, TEX_W, getTerrain, project, texelOf, type Globe, type Place, type RGB, type Spot } from './globe';
 import { clamp } from './scene';
 import { paintSprite, spriteSize } from './sprites';
+import { theme } from '../palette';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SHADES = [0.3, 0.56, 0.86, 1];
-const CLOUD: RGB = [240, 230, 205];
 const FOG: RGB = [158, 148, 168];
 /** Even a covered continent keeps some gaps, so it is still recognisable. */
 const FOG_COVER = 0.88;
 const FOG_BLEND = 0.78;
-const CREAM = '#F0E6CD';
 const LAMP = '#FFE08A';
 const LAMP_BASE = '#2A1E22';
 /** Landmarks on small pictures: no lamp and no continent has this colour. */
@@ -58,6 +57,7 @@ export interface GlobeLook { readonly turn: number; readonly time: number; reado
 export function paintGlobe(pen: CanvasRenderingContext2D, globe: Globe, { cx, cy, r }: Disc, look: GlobeLook): void {
   const g = geometryOf(r);
   const { cloud, mist } = getTerrain();
+  const veil = theme().cloud;
   const hasFog = look.fog?.some((f) => f > 0.01) ?? false;
   const image = pen.getImageData(cx - r, cy - r, g.size, g.size);
   const { data } = image;
@@ -74,7 +74,7 @@ export function paintGlobe(pen: CanvasRenderingContext2D, globe: Globe, { cx, cy
     const texel = g.row[i]! + (Math.floor(g.column[i]! + shift) % TEX_W);
     const isCloud = look.hasClouds !== false && cloud[g.row[i]! + (Math.floor(g.column[i]! + cloudShift) % TEX_W)] === 1;
     const shade = SHADES[level]!;
-    let [red, green, blue] = isCloud ? CLOUD : [globe.rgb[texel * 3]!, globe.rgb[texel * 3 + 1]!, globe.rgb[texel * 3 + 2]!];
+    let [red, green, blue] = isCloud ? veil : [globe.rgb[texel * 3]!, globe.rgb[texel * 3 + 1]!, globe.rgb[texel * 3 + 2]!];
     const strength = hasFog && !isCloud ? look.fog![globe.owner[texel]!] ?? 0 : 0;
     if (strength > 0.01) {
       const drifted = g.row[i]! + (Math.floor(g.column[i]! + shift + look.time * 0.8) % TEX_W);
@@ -139,7 +139,7 @@ export function paintSpots(pen: CanvasRenderingContext2D, spots: readonly Spot[]
 }
 
 export function paintBrackets(pen: CanvasRenderingContext2D, cx: number, cy: number, d: number, arm: number): void {
-  pen.fillStyle = CREAM;
+  pen.fillStyle = theme().ink;
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       pen.fillRect(sx < 0 ? cx - d : cx + d - arm + 1, cy + sy * d, arm, 1);

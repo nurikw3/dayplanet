@@ -4,6 +4,7 @@ import { addStep, removeStep, setTitle, toggleStep } from '../src/core/goalSteps
 import { appendQuest, attachQuest, parseQuickQuest, removeQuest, stakeQuest, toggleQuest } from '../src/core/quests';
 import { TITLE_JOB, type LayoutId, type ReaderStatus, type Review, type StreakLook } from '../src/core/types';
 import { Dashboard } from '../src/ui/dashboard';
+import { setTheme } from '../src/ui/palette';
 import { DEMO_AWARDS, DEMO_GOALS, DEMO_QUESTS, DEMO_SKILLS, TODAY, TODAY_REVIEW, demoState } from './demoState';
 
 const params = new URLSearchParams(location.search);
@@ -11,6 +12,7 @@ const isEmpty = params.has('empty');
 /** Today is written but not read yet: the button «Update» then plays the reading with an answer prepared in advance. */
 const READING_MS = 2200;
 const DEMO_TITLE = 'Tamer of Gradients';
+setTheme(params.get('theme'));
 let layout = (params.get('view') ?? 'compact') as LayoutId;
 let look = (params.get('streak') ?? 'rings') as StreakLook;
 let quests = isEmpty ? '' : DEMO_QUESTS;
@@ -42,6 +44,7 @@ const dashboard = new Dashboard(current(), {
   },
   setLayout: (next) => { layout = next; refresh(); },
   setStreakLook: (next) => { look = next; refresh(); },
+  setTheme: (theme) => { setTheme(theme); dashboard.repaint(); },
   editReview: async (date, change) => { reviews = reviews.map((r) => (r.date === date ? change(r) : r)); refresh(); },
   quests: {
     add: async (input, skill, goal = null) => { quests = appendQuest(quests, { ...parseQuickQuest(input, TODAY, ids, skill), goal }); refresh(); },

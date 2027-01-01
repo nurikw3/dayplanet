@@ -8,7 +8,7 @@ import type { DashContext } from './context';
 import { el, plural } from './dom';
 import { goalPicture } from './goalPicture';
 import { stepList, type StepActions } from './goalSteps';
-import { colorAt } from './palette';
+import { colorAt, theme } from './palette';
 import { t } from '../i18n';
 
 export interface GoalActions extends StepActions {
@@ -26,7 +26,6 @@ export interface GoalActions extends StepActions {
 const WORK_SHOWN = 3;
 const BUILT_SHOWN = 6;
 const nextParts = () => [t('До фундамента башни', 'Tower foundation'), t('До стен башни', 'Tower walls'), t('До крыши башни', 'Tower roof')] as const;
-const NO_SKILL = '#6F6179';
 
 /** What the user is doing with one goal right now. */
 interface Mode { readonly kind: 'finish' | 'move' | 'step'; readonly id: string }
@@ -96,8 +95,8 @@ export class GoalPanel {
     const isLate = goal.due !== null && goal.due < today;
     const next = nextStage(progress);
     const quests = ctx.state.quests.filter((q) => !q.done && q.goal === goal.id).sort(byUrgency).slice(0, WORK_SHOWN);
-    return el('article', { class: 'lx-goal', style: `--skill:${skill?.color ?? NO_SKILL}` },
-      goalPicture(stage, skill?.color ?? NO_SKILL),
+    return el('article', { class: 'lx-goal', style: `--skill:${skill?.color ?? theme().mute}` },
+      goalPicture(stage, skill?.color ?? theme().mute),
       el('div', { class: 'lx-goal-head' },
         el('h4', { class: 'lx-goal-name', tabindex: '-1', 'data-key': goalKey(goal.id) }, goal.text),
         el('p', { class: 'lx-goal-meta' }, [skill?.name, goal.due && !isLate && t(`до ${formatDay(goal.due)}`, `by ${formatDay(goal.due)}`)].filter(Boolean).join(' · ')),

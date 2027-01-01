@@ -24,6 +24,7 @@ export class CalendarView extends ItemView {
     this.contentEl.append(this.calendar.root);
   }
 
+  repaint(): void { this.calendar?.repaint(); }
   async refresh(): Promise<void> { this.calendar?.update(await this.plugin.state(), this.plugin.store.noteDays()); }
 
   override async onClose(): Promise<void> { this.calendar?.root.remove(); this.calendar = null; }

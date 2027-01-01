@@ -1,0 +1,23 @@
+/* Цвета */
+.lx-themes { position: relative; }
+.lx-themes > summary { list-style: none; cursor: pointer; padding: 4px; border: 2px solid var(--line); }
+.lx-themes > summary::-webkit-details-marker { display: none; }
+.lx-themes:is(:hover, [open]) > summary { border-color: var(--ink-2); }
+.lx-swatches { display: flex; }
+.lx-swatches i { width: 10px; height: 10px; }
+.lx-theme-sample .lx-swatches { display: grid; grid-template-columns: 8px 8px; }
+.lx-theme-sample i { width: 8px; height: 8px; }
+.lx-theme-list { position: absolute; top: calc(100% + 10px); left: 0; z-index: 4; display: grid; gap: 2px; width: max-content; padding: 6px; border: var(--border); background: var(--panel); box-shadow: var(--shadow); }
+.lx .lx-theme-list button { display: flex; align-items: center; gap: 12px; padding: 5px 16px 5px 5px; font-size: 13px; color: var(--ink-2); }
+.lx .lx-theme-list button:hover { color: var(--ink); background: var(--bg); }
+.lx .lx-theme-list button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.lx-theme-card { padding: 7px 8px; border: 1px solid var(--mute); }
+
+/* In the other views the button stands at the right edge, and the list opens to the left */
+.lx:not([data-layout='compact']) .lx-theme-list { left: auto; right: 0; }
+.lx:not([data-layout='compact']) .lx-top > .lx-link { margin-left: auto; }
+@container (max-width: 520px) { .lx .lx-theme-list { left: auto; right: 0; } }
+
+/* The names of the pages give way before the row breaks */
+@container (max-width: 1240px) { .lx .lx-compact-tabs button { padding-inline: 20px; } .lx-compact-head .lx-top { gap: 16px; } }
+@container (max-width: 719px) { .lx .lx-compact-tabs button { padding-inline: 8px; } }

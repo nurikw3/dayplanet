@@ -4,6 +4,7 @@ import { RIPPLE_S, bodyOf, paintBrackets, paintGlobe, paintLandmarks, paintMoon,
 import { noise, type HeroSkill } from './scene';
 import type { SpriteName } from './sprites';
 import { paintSky, type Sky } from './streakSky';
+import { theme } from '../palette';
 
 export const PIXEL = 4;
 /** Below this width the text sits under the picture instead of beside it. */
@@ -16,7 +17,6 @@ const ORBIT_TILT = 1.5;
 /** Room in scene pixels for the level above the upper moons and for the name under the lowest one. */
 const SKY_TOP = 39;
 const SKY_BOTTOM = 18;
-const SPACE = '#241D2B';
 const SPEED = 0.035;
 const HOVER_PACE = 0.4;
 const TYPING_PACE = 2.5;
@@ -181,7 +181,7 @@ export class PlanetScene {
     if (this.low.width !== w || this.low.height !== h) { this.low.width = w; this.low.height = h; }
     const pen = this.low.getContext('2d', { willReadFrequently: true });
     if (!pen) return;
-    pen.fillStyle = SPACE;
+    pen.fillStyle = theme().bg;
     pen.fillRect(0, 0, w, h);
     this.paintStars(pen, w, h);
     this.view = discs(this.composition, width / PIXEL, height / PIXEL);
@@ -239,9 +239,10 @@ export class PlanetScene {
   }
 
   private paintStars(pen: CanvasRenderingContext2D, w: number, h: number): void {
+    const { dim, mid, ink } = theme();
     for (let i = 0; i < 90; i += 1) {
       const isLit = noise(i, Math.floor(this.time * 0.8 + noise(i, 8) * 9)) > 0.25;
-      pen.fillStyle = isLit ? (i % 7 ? '#8C7F96' : '#F0E6CD') : '#4A4054';
+      pen.fillStyle = isLit ? (i % 7 ? mid : ink) : dim;
       pen.fillRect(Math.floor(noise(i, 1) * w), Math.floor(noise(i, 2) * h), 1, 1);
     }
   }
@@ -280,7 +281,7 @@ export class PlanetScene {
       const angle = (i / SPARKS) * Math.PI * 2 + noise(i, 3);
       const speed = 22 + noise(i, 4) * 30;
       if (age > 0.35 + noise(i, 5) * 0.45) continue;
-      pen.fillStyle = i % 3 ? color : '#F0E6CD';
+      pen.fillStyle = i % 3 ? color : theme().ink;
       pen.fillRect(Math.round(at.x + Math.cos(angle) * speed * age), Math.round(at.y + Math.sin(angle) * speed * age + 40 * age * age), 1, 1);
     }
   }
@@ -292,7 +293,7 @@ export class PlanetScene {
     const [x, y] = [disc.cx + at.x * disc.r, disc.cy + at.y * disc.r];
     for (let i = 0; i < 16; i += 1) {
       const away = (1 - t) * 80 + i * 1.6;
-      pen.fillStyle = i < 3 ? '#F0E6CD' : i < 9 ? color : '#6F6179';
+      pen.fillStyle = i < 3 ? theme().ink : i < 9 ? color : theme().mute;
       pen.fillRect(Math.round(x + away * 0.8), Math.round(y - away * 0.6), i < 4 ? 2 : 1, i < 4 ? 2 : 1);
     }
   }
@@ -308,7 +309,7 @@ export class PlanetScene {
   private paintOrbit(pen: CanvasRenderingContext2D, width: number, height: number): void {
     const disc = this.view[0]!;
     const [rx, ry] = orbitRadii(width / PIXEL, height / PIXEL, disc.r);
-    pen.fillStyle = '#5A4C68';
+    pen.fillStyle = theme().haze;
     const dots = Math.round((rx + ry) * 1.1);
     for (let i = 0; i < dots; i += 1) {
       const a = ((i + this.time * 0.6) / dots) * Math.PI * 2;
@@ -324,7 +325,7 @@ export class PlanetScene {
         const length = Math.hypot(dx, dy);
         for (let d = size + 3; d < length - disc.r - 2; d += 3) pen.fillRect(Math.round(mx + (dx / length) * d), Math.round(my + (dy / length) * d), 1, 1);
       }
-      pen.fillStyle = SPACE;
+      pen.fillStyle = theme().bg;
       pen.fillRect(mx - size - 2, my - size - 2, size * 2 + 5, size * 2 + 5);
       paintMoon(pen, mx, my, size, skill.xp ? veil(toRgb(skill.color), skill.fog) : [90, 80, 100]);
       if (skill.id === this.focus) paintBrackets(pen, mx, my, size + 3, 3);

@@ -9,7 +9,7 @@ import { fakeApp } from './obsidianMock';
 const askClaude = vi.hoisted(() => vi.fn());
 vi.mock('../src/llm/claudeCli', () => ({ askClaude }));
 
-const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
+const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', theme: 'plum', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
 const NOTE = 'Отправил сабмит.\n- [ ] прочитать правила #ml\n';
 const GOALS = 'LifeExe/Цели.md';
 const setup = (goals?: string) => {
