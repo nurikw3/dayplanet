@@ -1,7 +1,8 @@
 import { appendAward, newAward, parseAwards, removeAward } from '../src/core/awards';
 import { appendGoal, finishGoal, moveGoal, newGoal, parseGoals, reopenGoal } from '../src/core/goals';
 import { addStep, removeStep, setTitle, toggleStep } from '../src/core/goalSteps';
-import { appendQuest, attachQuest, parseQuickQuest, removeQuest, stakeQuest, toggleQuest } from '../src/core/quests';
+import { appendQuest, checkQuest, parseQuickQuest, removeQuest, stakeQuest, toggleQuest } from '../src/core/quests';
+import { editQuest } from '../src/core/questEdit';
 import { TITLE_JOB, type LayoutId, type ReaderStatus, type Review, type StreakLook } from '../src/core/types';
 import { Dashboard } from '../src/ui/dashboard';
 import { setTheme } from '../src/ui/palette';
@@ -47,9 +48,11 @@ const dashboard = new Dashboard(current(), {
   setTheme: (theme) => { setTheme(theme); dashboard.repaint(); },
   editReview: async (date, change) => { reviews = reviews.map((r) => (r.date === date ? change(r) : r)); refresh(); },
   quests: {
-    add: async (input, skill, goal = null) => { quests = appendQuest(quests, { ...parseQuickQuest(input, TODAY, ids, skill), goal }); refresh(); },
+    add: async (input, skill) => { quests = appendQuest(quests, parseQuickQuest(input, TODAY, ids, skill)); refresh(); },
+    create: async (quest) => { quests = appendQuest(quests, checkQuest(quest)); refresh(); },
+    edit: async (quest, next) => { quests = editQuest(quests, quest, next, ids); refresh(); },
+    addSkill: async () => { throw new Error('The demo has a fixed set of skills'); },
     toggle: async (quest) => { quests = toggleQuest(quests, quest, TODAY); refresh(); },
-    attach: async (quest, goal) => { quests = attachQuest(quests, quest, goal); refresh(); },
     stake: async (quest, amount) => { quests = stakeQuest(quests, quest, amount); refresh(); },
     remove: async (quest) => { quests = removeQuest(quests, quest); refresh(); },
     openFile: () => undefined,

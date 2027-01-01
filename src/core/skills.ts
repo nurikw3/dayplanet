@@ -31,3 +31,15 @@ export function parseSkills(text: string): Skill[] {
 
 export const formatSkills = (skills: readonly Skill[]): string =>
   skills.map((s) => `${s.id} | ${s.name} | ${s.hint}`).join('\n');
+
+/** A skill made from its name alone: the tag is the name in small letters. */
+export function withSkill(skills: readonly Skill[], rawName: string, rawHint = ''): { readonly skills: readonly Skill[]; readonly id: string } {
+  const clean = (text: string): string => text.replace(/[|\s]+/g, ' ').trim();
+  const name = clean(rawName);
+  const id = name.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, '-').replace(/^-+|-+$/g, '');
+  // Obsidian does not take a number for a tag.
+  if (!/\p{L}/u.test(id)) throw new Error(t('Напиши название навыка', 'Write a name for the skill'));
+  if (skills.length >= MAX_SKILLS) throw new Error(t(`Не больше ${MAX_SKILLS} навыков`, `No more than ${MAX_SKILLS} skills`));
+  if (skills.some((s) => s.id === id || s.name.toLowerCase() === name.toLowerCase())) throw new Error(t(`Навык «${name}» уже есть`, `There is already a skill "${name}"`));
+  return { skills: [...skills, { id, name, hint: clean(rawHint) }], id };
+}

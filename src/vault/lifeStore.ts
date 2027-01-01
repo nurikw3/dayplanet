@@ -7,7 +7,8 @@ import { appendGoal, finishGoal, goalProgress, moveGoal, newGoal, parseGoals, pi
 import { addStep, removeStep, setTitle, titleFromLlm, toggleStep } from '../core/goalSteps';
 import { countedGains, hashText, lineOfQuote, rejectedGains, reviewFromLlm, reviewFromNote, reviewToNote, updateReviewNote } from '../core/journal';
 import { findMisdated } from '../core/misdated';
-import { appendQuest, attachQuest, diaryText, parseQuests, parseQuickQuest, removeQuest, restoreQuest, stakeQuest, toggleQuest } from '../core/quests';
+import { appendQuest, checkQuest, diaryText, parseQuests, parseQuickQuest, removeQuest, restoreQuest, stakeQuest, toggleQuest, type NewQuest } from '../core/quests';
+import { editQuest, type QuestChange } from '../core/questEdit';
 import { checkStake } from '../core/stakes';
 import { buildLedger, sumXp } from '../core/xp';
 import type { Chapter, DayEntry, Goal, GoalStep, LifeState, OwnAward, Quest, Review, Skill } from '../core/types';
@@ -118,15 +119,19 @@ export class LifeStore {
   }
 
   async addQuest(input: string, skill: string | null, goal: string | null = null): Promise<void> {
-    const quest = { ...parseQuickQuest(input, this.today(), skillIds(this.settings().skills), skill), goal };
+    await this.createQuest({ ...parseQuickQuest(input, this.today(), skillIds(this.settings().skills), skill), goal });
+  }
+
+  async createQuest(quest: NewQuest): Promise<void> {
+    const { goal } = checkQuest(quest);
     if (quest.stake && quest.skill) await this.allowStake(quest.stake, quest.skill);
     if (goal) await this.pinGoals();
     await this.edit(this.questsPath(), (old) => appendQuest(old, quest));
   }
 
-  async attachQuest(quest: Quest, goal: string | null): Promise<void> {
-    await this.pinGoals();
-    await this.app.vault.process(this.questFile(quest), (old) => attachQuest(old, quest, goal));
+  async editQuest(quest: Quest, change: QuestChange): Promise<void> {
+    if (change.goal) await this.pinGoals();
+    await this.app.vault.process(this.questFile(quest), (old) => editQuest(old, quest, change, skillIds(this.settings().skills)));
   }
 
   async stakeQuest(quest: Quest, amount: number): Promise<void> {

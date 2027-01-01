@@ -6,7 +6,7 @@
 .lx-award-head, .lx-award-form { position: relative; z-index: 2; }
 .lx-award-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
 .lx .lx-award-form { margin-top: 16px; margin-bottom: 0; }
-.lx .lx-award-form input[type='month'] { flex: 0 1 170px; min-width: 150px; color-scheme: dark; }
+.lx .lx-award-form input[type='month'] { flex: 0 1 170px; min-width: 150px; }
 .lx-award-form .lx-note { flex-basis: 100%; }
 .lx-award-form .lx-note:empty { display: none; }
 .lx-award-kinds { display: flex; gap: 6px; }

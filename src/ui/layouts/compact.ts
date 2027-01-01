@@ -17,6 +17,7 @@ import { goalsCard } from '../goalsCard';
 import { Stage } from '../hero/stage';
 import { hoursCard } from '../hoursCard';
 import { hoursIn } from '../hoursChart';
+import { pencil } from '../icons';
 import { PageScroll } from '../pageScroll';
 import { removeButton } from '../removeButton';
 import { versusCard } from '../versusCard';
@@ -106,6 +107,7 @@ export function createCompact(first: DashContext): Layout {
       el('input', { type: 'checkbox', checked: quest.done, 'data-key': `brief-quest-${quest.path}-${quest.skill}-${quest.text}`, onchange: change }),
       el('span', { class: 'lx-quest-text' }, quest.priority > 0 && el('b', { class: 'lx-prio', title: t('Важность', 'Priority') }, '!'.repeat(quest.priority)), quest.text),
       mark && el('span', { class: 'lx-quest-xp' }, mark),
+      el('button', { type: 'button', class: 'lx-quest-pencil', 'data-key': `brief-edit-${quest.path}-${quest.raw}`, title: t('Изменить', 'Change'), 'aria-label': t(`Изменить квест «${quest.text}»`, `Change the quest "${quest.text}"`), onclick: (e: Event) => { e.preventDefault(); toggle('quests')(); ctx.quests.edit(quest); } }, pencil()),
       removeButton(quest, () => { ctx.actions.quests.remove(quest).catch((error: Error) => ctx.notify(error.message)); }));
   };
 

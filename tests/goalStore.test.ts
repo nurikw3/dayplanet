@@ -49,12 +49,12 @@ describe('goals in the vault', () => {
   test('attaching a quest from a diary note changes only its line, and the handwritten goal gets its id written down', async () => {
     const { store, text } = setup('- [ ] Медаль на Kaggle #ml\n');
     const before = await store.load();
-    await store.attachQuest(before.quests[0]!, before.goals[0]!.id);
+    await store.editQuest(before.quests[0]!, { goal: before.goals[0]!.id });
     expect(text('01.01.27.md')).toBe('Отправил сабмит.\n- [ ] прочитать правила #ml 🎯 медаль-kaggle\n');
     expect(text(GOALS)).toBe('- [ ] Медаль на Kaggle #ml 🏗️ медаль-kaggle\n');
     const after = await store.load();
     expect(after.entries).toEqual(before.entries);
-    await store.attachQuest(after.quests[0]!, null);
+    await store.editQuest(after.quests[0]!, { goal: null });
     expect(text('01.01.27.md')).toBe(NOTE);
   });
   test('a quest can be born with a goal', async () => {

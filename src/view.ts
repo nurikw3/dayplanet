@@ -1,6 +1,7 @@
 import { ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type DayPlanetPlugin from './main';
 import { ON_ORBIT } from './core/awards';
+import { withSkill } from './core/skills';
 import type { Quest } from './core/types';
 import { Dashboard, MAIN_LAYOUT } from './ui/dashboard';
 import { el } from './ui/dom';
@@ -37,10 +38,16 @@ export class LifeView extends ItemView {
       setTheme: (theme) => guard(plugin.changeTheme(theme)),
       editReview: async (date, change) => { await store.editReview(date, change); await this.refresh(); },
       quests: {
-        add: async (input, skill, goal) => { await store.addQuest(input, skill, goal); await this.refresh(); },
+        add: async (input, skill) => { await store.addQuest(input, skill); await this.refresh(); },
+        create: async (quest) => { await store.createQuest(quest); await this.refresh(); },
+        edit: async (quest, next) => { await store.editQuest(quest, next); await this.refresh(); },
+        addSkill: async (name, hint) => {
+          const { skills, id } = withSkill(plugin.settings.skills, name, hint);
+          await plugin.saveSettings({ skills });
+          return id;
+        },
         toggle: async (quest) => { await store.toggleQuest(quest); await this.refresh(); },
         stake: async (quest, amount) => { await store.stakeQuest(quest, amount); await this.refresh(); },
-        attach: async (quest, goal) => { await store.attachQuest(quest, goal); await this.refresh(); },
         remove: async (quest) => {
           await store.removeQuest(quest);
           await this.refresh();

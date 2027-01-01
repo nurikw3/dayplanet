@@ -15,6 +15,11 @@ const GOAL_RE = /(?<=\S)\s+🎯\uFE0F?\s*([\p{L}\p{N}_-]+)(?=\s*$|\s+[^\p{L}\p{N
 const FIELDS_RE = /(?:\s+(?:[⏫🔼🔽🔺⏬]\uFE0F?|🔁\uFE0F?\s*[a-z0-9 ]+|[📅✅⏳🛫➕❌]\uFE0F?\s*\d{4}-\d{2}-\d{2}|\^[\w-]+))*\s*$/u;
 const WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 const WEEKDAYS_EN = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+/** «каждую пятницу», «по пятницам», `every friday`. The order is the order of the week. */
+const EACH_WEEKDAY = ['пн|понедельник', 'вт|вторник', 'ср|среду', 'чт|четверг', 'пт|пятницу', 'сб|субботу', 'вс|воскресенье']
+  .map((names, i) => new RegExp(
+    `(^|\\s)(?:кажд(?:ый|ую|ое) (?:${names})|по ${['понедельникам', 'вторникам', 'средам', 'четвергам', 'пятницам', 'субботам', 'воскресеньям'][i]}|every ${WEEKDAYS_EN[i]!.slice(0, 3)}(?:${WEEKDAYS_EN[i]!.slice(3)})?)(?=\\s|$)`, 'iu'));
+const EACH_WEEKDAY_RU = ['каждый понедельник', 'каждый вторник', 'каждую среду', 'каждый четверг', 'каждую пятницу', 'каждую субботу', 'каждое воскресенье'];
 const RELATIVE = [['сегодня', 'today'], ['завтра', 'tomorrow'], ['послезавтра']];
 const REPEAT_TEXT: Record<Repeat, string> = { day: 'every day', week: 'every week' };
 const REPEAT_DAYS: Record<Repeat, number> = { day: 1, week: 7 };
@@ -76,7 +81,7 @@ export function diaryText(markdown: string, skillIds: readonly string[]): string
   }).map((raw) => (TASK_RE.test(raw) ? raw.replace(GOAL_RE, '') : raw)).join('\n').trim();
 }
 
-type NewQuest = Pick<Quest, 'text' | 'skill' | 'due' | 'priority' | 'repeat' | 'stake' | 'goal'>;
+export type NewQuest = Pick<Quest, 'text' | 'skill' | 'due' | 'priority' | 'repeat' | 'stake' | 'goal'>;
 
 export function formatQuest(q: NewQuest): string {
   return [
@@ -96,11 +101,14 @@ function weekdayOf(word: string, isLast: boolean): number {
   return russian < 0 && isLast ? WEEKDAYS_EN.findIndex((name) => word === name || word === name.slice(0, 3)) : russian;
 }
 
-function parseDueWord(word: string, today: string, isLast: boolean): string | null {
+/** The nearest such day. Today counts only if `fromToday`: «пт» said on a Friday means the next one. */
+export const nearestWeekday = (day: number, today: string, fromToday: boolean): string => addDays(today, (day - weekday(today) + 7) % 7 || (fromToday ? 0 : 7));
+
+function parseDueWord(word: string, today: string, isLast: boolean, fromToday: boolean): string | null {
   const relative = RELATIVE.findIndex((words) => words.includes(word));
   if (relative >= 0) return addDays(today, relative);
   const day = weekdayOf(word, isLast);
-  if (day >= 0) return addDays(today, (day - weekday(today) + 7) % 7 || 7);
+  if (day >= 0) return nearestWeekday(day, today, fromToday);
   // 15.02 is a day and a month, 2/15 is a month and a day.
   const [, dotDay, dotMonth] = /^(\d{1,2})\.(\d{1,2})$/.exec(word) ?? [];
   const [, slashMonth, slashDay] = /^(\d{1,2})\/(\d{1,2})$/.exec(word) ?? [];
@@ -113,46 +121,66 @@ function parseDueWord(word: string, today: string, isLast: boolean): string | nu
 }
 
 /** Turns «разобрать attention #ml !! завтра каждый день» or `read a paper #ml !! tomorrow` into a quest. */
-export function parseQuickQuest(input: string, today: string, skillIds: readonly string[], fallbackSkill: string | null): NewQuest {
+export const parseQuickQuest = (input: string, today: string, skillIds: readonly string[], fallbackSkill: string | null): NewQuest =>
+  checkQuest(readQuickQuest(input, today, skillIds, fallbackSkill));
+
+/** The same while it is still being typed: nothing is missing yet. */
+export function readQuickQuest(input: string, today: string, skillIds: readonly string[], fallbackSkill: string | null): NewQuest {
   let repeat: Repeat | null = null;
   let stake = 0;
-  const source = input
-    .replace(/\s+/g, ' ')
+  const spaced = input.replace(/\s+/g, ' ');
+  const each = EACH_WEEKDAY.findIndex((pattern) => pattern.test(spaced));
+  if (each >= 0) repeat = 'week';
+  const source = (each < 0 ? spaced : spaced.replace(EACH_WEEKDAY[each]!, ''))
     .replace(/(^|\s)(?:кажд(?:ый день|ую неделю)|every (?:day|week))(?=\s|$)/iu, (found) => {
       repeat = /день|day/iu.test(found) ? 'day' : 'week';
       return '';
     })
     .replace(/(^|\s)(?:ставка|stake) (\d+)(?=\s|$)/iu, (_, _space, amount: string) => { stake = Number(amount); return ''; });
   let skill = fallbackSkill;
-  let due: string | null = null;
+  let due = each < 0 ? null : nearestWeekday(each, today, true);
   let priority: Quest['priority'] = 0;
   const typed = source.trim().split(' ');
   const isMark = (word: string): boolean => word === '!' || word === '!!' || (word.startsWith('#') && skillIds.includes(word.slice(1)));
   const words = typed.filter((word, i) => {
     if (word.startsWith('#') && skillIds.includes(word.slice(1))) { skill = word.slice(1); return false; }
     if (word === '!' || word === '!!') { priority = word.length as 1 | 2; return false; }
-    const date = due ? null : parseDueWord(word.toLowerCase(), today, typed.slice(i + 1).every(isMark));
+    const date = due ? null : parseDueWord(word.toLowerCase(), today, typed.slice(i + 1).every(isMark), repeat !== null);
     if (date) { due = date; return false; }
     return true;
   });
-  const text = words.join(' ').trim();
+  return { text: words.join(' ').trim(), skill, due: due ?? (repeat ? today : null), priority, repeat, stake, goal: null };
+}
+
+export function checkQuest(quest: NewQuest): NewQuest {
+  const { text, skill, due, repeat, stake } = quest;
   if (!text) throw new Error(t('Напиши, что нужно сделать', 'Write what needs to be done'));
   if (stake) {
     if (repeat) throw new Error(t('Ставка работает только для разовых квестов', 'Only one-time quests can have a stake'));
     if (!due) throw new Error(t('Ставке нужен срок: допиши «завтра», «пт» или «15.02»', 'A stake needs a date: add "tomorrow", "fri" or "2/15"'));
     if (!skill) throw new Error(t('Ставке нужен навык', 'A stake needs a skill'));
   }
-  return { text, skill, due: due ?? (repeat ? today : null), priority, repeat, stake, goal: null };
+  return quest;
 }
 
 export const appendQuest = (markdown: string, quest: NewQuest): string =>
   `${markdown.trimEnd()}${markdown.trim() ? '\n' : ''}${formatQuest(quest)}\n`;
 
-/** Next copy of a repeating quest, never due in the past. */
+/** «каждую пятницу»: the day comes from the date of the quest. */
+export function repeatText({ repeat, due }: Pick<Quest, 'repeat' | 'due'>): string {
+  if (repeat === 'day') return t('каждый день', 'every day');
+  if (!due) return t('каждую неделю', 'every week');
+  const english = WEEKDAYS_EN[weekday(due)]!;
+  return t(EACH_WEEKDAY_RU[weekday(due)]!, `every ${english[0]!.toUpperCase()}${english.slice(1)}`);
+}
+
+/** Next copy of a repeating quest, never due in the past. Done a whole step early, it still comes on its day. */
 function nextOccurrence(quest: Quest, today: string): string | null {
   if (!quest.repeat) return null;
   const step = REPEAT_DAYS[quest.repeat];
-  let due = addDays(quest.due ?? today, step);
+  let due = quest.due ?? today;
+  while (addDays(due, -step) > today) due = addDays(due, -step);
+  if (addDays(due, -step) < today) due = addDays(due, step);
   while (due <= today) due = addDays(due, step);
   return formatQuest({ ...quest, due });
 }

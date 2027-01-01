@@ -18,19 +18,15 @@
 .lx-goal-foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 0; font-size: 13px; }
 .lx .lx-goal-form { margin-bottom: 20px; }
 .lx-goal-form .lx-hint { flex-basis: 100%; }
-.lx .lx-quest-form input[type='date'] { flex: 0 1 150px; min-width: 130px; color-scheme: dark; }
+.lx .lx-quest-form input[type='date'] { flex: 0 1 150px; min-width: 130px; }
 .lx-goals-built { max-width: 720px; }
 .lx .lx-goals-built li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .lx-goals-built canvas { width: 54px; height: 44px; }
 .lx-goals-card > :is(.lx-empty, .lx-note) { margin-bottom: 14px; }
 .lx-goals-card .lx-note:empty { display: none; }
 
-/* A quest and its goal */
+/* A quest */
 .lx-quest-form select { max-width: 100%; text-overflow: ellipsis; }
-.lx-quests .lx-quest-form select + select { flex: 1 1 150px; min-width: 0; max-width: 260px; }
-/* A block of its own, so the line through a closed quest does not cross it. */
-.lx .lx-quest-goal { display: inline-block; font-size: 12px; white-space: normal; }
-.lx .lx-stake [aria-pressed='true'] { border-color: var(--ink); }
 .lx .lx-stake-open { margin-right: 14px; }
 .lx .lx-stake .lx-small { white-space: normal; }
 

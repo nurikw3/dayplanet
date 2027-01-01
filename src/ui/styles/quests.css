@@ -1,0 +1,36 @@
+/* Adding and changing a quest */
+.lx-pick-rows { flex: 1 0 100%; display: grid; gap: 10px; margin: 4px 0 8px; }
+.lx-pick-rows[hidden] { display: none; }
+.lx-pick { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 4px 10px; }
+.lx-pick-name { padding-top: 6px; font-size: 12px; color: var(--ink-2); }
+.lx :is(.lx-pick-options, .lx-pick-week, .lx-pick-skill) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lx :is(.lx-pick-week, .lx-pick-skill, .lx-pick-hint) { flex-basis: 100%; }
+.lx .lx-pick [aria-pressed] { padding: 5px 9px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font-size: 12px; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+.lx .lx-pick [aria-pressed]:hover { border-color: var(--ink); }
+.lx .lx-pick [aria-pressed]:active { transform: translateY(1px); }
+.lx .lx-pick .has-color { padding-left: 14px; box-shadow: inset 5px 0 0 var(--skill); }
+.lx .lx-pick [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.lx .lx-pick-hint { font-size: 12px; color: var(--ink-2); }
+.lx .lx-pick-options .lx-link { margin-left: 4px; font-size: 12px; }
+.lx .lx-quest-form .lx-pick input { height: 31px; padding: 0 9px; font-size: 12px; }
+.lx .lx-quest-form .lx-pick input[type='date'] { flex: 0 0 auto; min-width: 0; width: 132px; }
+.lx .lx-quest-form .lx-pick input.is-on { border-color: var(--accent); }
+.lx .lx-pick-skill input { flex: 1 1 130px; }
+.lx .lx-quest-form .lx-pick-skill .lx-small { padding: 1px 12px; font-size: 12px; }
+.lx .lx-quest-edit { margin: 0; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.lx .lx-quest-edit > input { flex-basis: 100%; }
+.lx-quest-edit-foot { display: flex; align-items: center; gap: 16px; }
+.lx .lx-quest-form > .lx-note { flex-basis: 100%; }
+.lx .lx-quest-form > .lx-note:empty { display: none; }
+/* Inline, so the line through a closed quest does not cross the links. */
+.lx-quest-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.lx-quest-links .lx-link { font-size: 12px; }
+
+/* The short list: a pencil before the cross */
+.lx-compact-quests .lx-quest { grid-template-columns: 20px minmax(0, 1fr) auto 24px 24px; }
+.lx .lx-quest-pencil { grid-column: 4; width: 24px; height: 24px; margin-top: -1px; padding: 0; display: grid; place-items: center; color: var(--ink-2); opacity: .55; cursor: pointer; }
+.lx .lx-compact-quests .lx-quest-remove { grid-column: 5; }
+.lx .lx-quest:hover .lx-quest-pencil { opacity: 1; }
+.lx .lx-quest-pencil:is(:hover, :focus-visible) { opacity: 1; color: var(--ink); background: var(--line); }
+
+@container (max-width: 520px) { .lx-pick { grid-template-columns: minmax(0, 1fr); } .lx-pick-name { padding-top: 0; } }
