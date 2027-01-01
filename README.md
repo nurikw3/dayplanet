@@ -4,9 +4,9 @@
 
 DayPlanet is an [Obsidian](https://obsidian.md) plugin that turns your daily notes into a small pixel planet. You write a diary the way you always did. Claude reads the day, finds what you actually did and grades the effort. Your skills become continents, breakthroughs become landmarks, big goals become towers.
 
-[![A 30 second film about DayPlanet](docs/promo.gif)](docs/dayplanet.mp4)
+[![A 30 second film about DayPlanet](docs/promo.gif)](https://cdn.jsdelivr.net/gh/nurikw3/dayplanet@main/docs/dayplanet.mp4)
 
-**[Watch it with sound](docs/dayplanet.mp4)** (30 seconds)
+**[Watch it with sound](https://cdn.jsdelivr.net/gh/nurikw3/dayplanet@main/docs/dayplanet.mp4)** (30 seconds)
 
 *The diary in these recordings is made up. The reviews and the new title are real answers from Claude.*
 
