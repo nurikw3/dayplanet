@@ -18,16 +18,16 @@ export class Calendar {
   /** The skill the others step back for. */
   private only: string | null = null;
 
-  constructor(private state: LifeState, private readonly openDay: (date: string, quote?: string) => void) {
+  constructor(private state: LifeState, noteDays: readonly string[], private readonly openDay: (date: string, quote?: string) => void) {
     this.month = monthOf(state.today);
-    this.update(state);
+    this.update(state, noteDays);
   }
 
-  update(state: LifeState): void {
+  update(state: LifeState, noteDays: readonly string[]): void {
     // Left open overnight, the calendar moves on with the month.
     if (this.month === monthOf(this.state.today)) this.month = monthOf(state.today);
     this.state = state;
-    this.days = calendarDays(state);
+    this.days = calendarDays(state, noteDays);
     if (!state.skills.some((s) => s.id === this.only)) this.only = null;
     this.render();
   }
@@ -74,7 +74,7 @@ export class Calendar {
     const items = this.only ? [...all.filter((i) => i.skill === this.only), ...all.filter((i) => i.skill !== this.only)] : all;
     const shown = items.slice(0, MAX_ITEMS);
     const number = String(Number(date.slice(8)));
-    const note = day?.isUnread ? t('не прочитано', 'not read yet') : day?.hasEntry && items.length === 0 ? t('запись', 'entry') : null;
+    const note = day?.isUnread ? t('не прочитано', 'not read yet') : day?.hasEntry && items.length === 0 ? (day.isBlank ? t('пусто', 'empty') : t('запись', 'entry')) : null;
     const about = [formatDay(date), ...items.map((i) => `${this.nameOf(i.skill)}${i.text}`), note].filter(Boolean).join('\n');
     const state = `${day?.hasEntry ? ' has-entry' : ''}${date === today ? ' is-today' : ''}${date > today ? ' is-ahead' : ''}`;
     return el('div', { class: `lx-calendar-day${state}`, title: items.length || note ? about : null },

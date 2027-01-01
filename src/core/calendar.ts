@@ -8,7 +8,9 @@ import { gainXp, questXp } from './xp';
 export interface CalendarItem { readonly kind: 'deed' | 'quest'; readonly skill: string | null; readonly text: string; readonly quote: string; readonly xp: number }
 export interface CalendarDay {
   readonly date: string;
+  /** There is a note to open, even if nothing is written in it yet. */
   readonly hasEntry: boolean;
+  readonly isBlank: boolean;
   readonly isUnread: boolean;
   /** Deeds first, the biggest on top. */
   readonly items: readonly CalendarItem[];
@@ -31,10 +33,11 @@ export function monthCells(month: string): (string | null)[] {
   return Array.from({ length: Math.ceil((before + length) / 7) * 7 }, (_, i) => (i < before || i >= before + length ? null : addDays(first, i - before)));
 }
 
-/** Every day with something in it. */
-export function calendarDays(state: Source): ReadonlyMap<string, CalendarDay> {
+/** Every day with something in it. `noteDays` are the days that have a note, written or still empty. */
+export function calendarDays(state: Source, noteDays: readonly string[] = []): ReadonlyMap<string, CalendarDay> {
   const known = new Set(state.skills.map((s) => s.id));
   const written = new Set(state.entries.map((e) => e.date));
+  const noted = new Set([...written, ...noteDays]);
   const unread = new Set(unreadDays(state).map((e) => e.date));
   const deeds = deedsOf(state.reviews, state.skills).map(({ date, gain }) => ({ date, item: { kind: 'deed', skill: gain.skill, text: gain.what, quote: gain.quote, xp: gainXp(gain) } as const }));
   const done = new Map(state.quests.filter((q) => q.done && q.doneOn).map((q) => {
@@ -43,7 +46,7 @@ export function calendarDays(state: Source): ReadonlyMap<string, CalendarDay> {
   }));
   const items = new Map<string, CalendarItem[]>();
   for (const { date, item } of [...deeds, ...done.values()]) items.set(date, [...(items.get(date) ?? []), item]);
-  return new Map([...new Set([...written, ...items.keys()])].map((date) => [date, { date, hasEntry: written.has(date), isUnread: unread.has(date), items: items.get(date) ?? [] }]));
+  return new Map([...new Set([...noted, ...items.keys()])].map((date) => [date, { date, hasEntry: noted.has(date), isBlank: noted.has(date) && !written.has(date), isUnread: unread.has(date), items: items.get(date) ?? [] }]));
 }
 
 /** On how many days of the month each skill was touched. */

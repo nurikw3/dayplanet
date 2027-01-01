@@ -44,7 +44,9 @@ export class LifeStore {
     const calendarDay = lifeDay(now);
     return this.hasEntry(calendarDay) ? calendarDay : lifeDay(now, this.settings().dayStartHour);
   }
-  hasEntry(day: string): boolean { return this.app.vault.getMarkdownFiles().some((f) => this.diaryDate(f.path) === day); }
+  hasEntry(day: string): boolean { return this.noteDays().includes(day); }
+  /** Days that have a note, even an empty one. */
+  noteDays(): string[] { return this.app.vault.getMarkdownFiles().map((f) => this.diaryDate(f.path)).filter((d): d is string => d !== null); }
   questsPath(): string { return this.ownPath(this.ownName('Квесты', 'Quests')); }
   goalsPath(): string { return this.ownPath(this.ownName('Цели', 'Goals')); }
   awardsPath(): string { return this.ownPath(this.ownName('Достижения', 'Awards')); }

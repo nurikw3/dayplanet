@@ -47,3 +47,9 @@ test('counts the days of a skill, not its deeds', () => {
   ] }));
   expect([...skillDays(days, '2027-01')]).toEqual([['pure-ml', 2]]);
 });
+
+test('an empty note can be opened too, next to a finished quest', () => {
+  const days = calendarDays(state({ entries: [entry('2027-01-02')], quests: [quest('Зарядка', 'pure-ml', '2027-01-01')] }), ['2027-01-01', '2027-01-02']);
+  expect(days.get('2027-01-01')).toMatchObject({ hasEntry: true, isBlank: true, isUnread: false, items: [{ text: 'Зарядка' }] });
+  expect(days.get('2027-01-02')).toMatchObject({ hasEntry: true, isBlank: false });
+});

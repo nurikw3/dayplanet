@@ -18,13 +18,13 @@ export class CalendarView extends ItemView {
   override async onOpen(): Promise<void> {
     this.contentEl.empty();
     this.contentEl.addClass('lx-view');
-    this.calendar = new Calendar(await this.plugin.state(), (date, quote) => {
+    this.calendar = new Calendar(await this.plugin.state(), this.plugin.store.noteDays(), (date, quote) => {
       this.plugin.store.openDay(date, quote).catch((error: Error) => new Notice(error.message));
     });
     this.contentEl.append(this.calendar.root);
   }
 
-  async refresh(): Promise<void> { this.calendar?.update(await this.plugin.state()); }
+  async refresh(): Promise<void> { this.calendar?.update(await this.plugin.state(), this.plugin.store.noteDays()); }
 
   override async onClose(): Promise<void> { this.calendar?.root.remove(); this.calendar = null; }
 }
