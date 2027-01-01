@@ -1,0 +1,28 @@
+/* Correcting a grade */
+.lx-fix { cursor: default; margin-top: 4px; }
+.lx-fix.is-open { margin-top: 10px; padding: 10px 12px 12px; border: var(--border); background: var(--bg); container-type: inline-size; }
+.lx-fix .lx-link, .lx-struck .lx-link { font-size: 12px; }
+.lx :is(.lx-fix-note, .lx-struck) { font-size: 12px; color: var(--ink-2); }
+.lx .lx-struck { padding: 9px 0; border-top: 1px solid var(--line); }
+.lx-embed .lx-fix-note, .lx-embed .lx-struck { font-size: 12px; color: var(--ink-2); }
+.lx .lx-deed .lx-struck { padding: 0; border: 0; font-size: 13px; }
+.lx .lx-fix h4 { margin: 10px 0 6px; font-size: 12px; }
+.lx .lx-fix h4:first-child { margin-top: 0; }
+.lx-fix-depths { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.lx :is(.lx-fix-skills, .lx-fix-goals) { display: flex; flex-wrap: wrap; gap: 6px; }
+.lx .lx-fix [aria-pressed] { padding: 6px 8px; border: 2px solid var(--line); background: var(--panel); font-size: 12px; line-height: 1.35; }
+.lx .lx-fix [aria-pressed]:hover { border-color: var(--ink); }
+.lx .lx-fix [aria-pressed]:active { transform: translateY(1px); }
+.lx .lx-fix-depths button { display: grid; align-content: space-between; }
+.lx .lx-fix-depths b { color: var(--ink-2); font-weight: 400; }
+.lx .lx-fix-skills button { box-shadow: inset 5px 0 0 var(--skill); padding-left: 14px; }
+.lx .lx-fix [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.lx .lx-fix [aria-pressed='true'] b { color: inherit; }
+.lx-fix-time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; }
+.lx .lx-fix-time input { appearance: none; width: 52px; height: 32px; padding: 0 8px; border: 2px solid var(--line); border-radius: 0; background: var(--panel); color: var(--ink); font: 400 14px var(--body); text-align: right; box-shadow: none; }
+.lx .lx-fix-time input:focus { border-color: var(--ink); }
+.lx-fix-time .lx-link { margin-left: auto; }
+.lx .lx-fix-error { flex-basis: 100%; font-size: 12px; color: var(--ink); }
+.lx .lx-fix-error:empty { display: none; }
+.lx-fix-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 12px; }
+@container (max-width: 430px) { .lx-fix-depths { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } }

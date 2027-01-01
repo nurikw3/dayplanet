@@ -1,0 +1,37 @@
+/* A chapter: a page of the story, wide margins and quotes on a rail */
+.lx-chapter-card { container-type: inline-size; }
+.lx-chapter-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+.lx .lx-chapter-pick select { appearance: none; height: 36px; max-width: 100%; padding: 0 34px 0 13px; border: var(--border); border-radius: var(--control-radius); background: linear-gradient(var(--ink-2) 0 0) right 12px top 13px / 10px 2px no-repeat, linear-gradient(var(--ink-2) 0 0) right 14px top 15px / 6px 2px no-repeat, linear-gradient(var(--ink-2) 0 0) right 16px top 17px / 2px 2px no-repeat, var(--bg); color: var(--ink); font: 400 14px var(--body); box-shadow: none; cursor: pointer; }
+.lx .lx-chapter-pick select:hover { border-color: var(--ink); }
+.lx .lx-chapter-about { max-width: 62ch; color: var(--ink-2); }
+.lx .lx-chapter-title { font: 500 clamp(16px, 2.6cqi, 24px)/1.6 var(--display); text-wrap: balance; }
+.lx .lx-chapter-summary { margin-top: 8px; max-width: 68ch; font-size: 15px; text-wrap: pretty; }
+.lx .lx-insights { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px 34px; }
+.lx-insights li { min-width: 0; }
+.lx .lx-insights li > p { margin-bottom: 8px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.lx :is(.lx-chapter-quote, .lx-shelf-row) { width: 100%; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.lx .lx-chapter-quote { padding: 6px 8px 6px 12px; border-left: 4px solid var(--line); }
+.lx .lx-chapter-quote .lx-quote { margin: 0; overflow-wrap: anywhere; }
+.lx .lx-chapter-quote:hover { border-left-color: var(--heat); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.lx .lx-chapter-quote:hover .lx-quote { color: var(--ink); }
+.lx-chapter-date { font-size: 13px; white-space: nowrap; }
+.lx-chapter-write { display: grid; gap: 9px; justify-items: start; margin-top: 20px; }
+.lx .lx-chapter-write [aria-disabled='true'] { opacity: .45; cursor: default; }
+.lx-chapter-write .lx-hint { max-width: 62ch; }
+.lx-chapter + .lx-chapter-write { padding-top: 16px; border-top: 1px solid var(--line); }
+.lx-shelf li { border-top: 1px solid var(--line); }
+.lx .lx-shelf-row { grid-template-columns: 178px minmax(0, 1fr); padding: 9px 0; }
+.lx .lx-shelf-row:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.lx .lx-shelf-row:hover .lx-link { color: var(--ink); text-decoration-color: currentColor; }
+@container (max-width: 460px) { .lx .lx-shelf-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Inside a note: the note's own theme and fonts, so the buttons have to be undressed here too */
+.lx-embed .lx-chapter-title { margin: 0; font-size: 1.35em; font-weight: 700; line-height: 1.3; }
+.lx-embed .lx-chapter-summary { margin: .5em 0 0; }
+.lx-embed .lx-insights { margin: 1.4em 0 0; display: grid; gap: 1.3em; }
+.lx-embed .lx-insights li > p { margin: 0 0 .4em; font-weight: 600; }
+.lx-embed .lx-chapter-quote { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: .7em; align-items: baseline; padding: .3em .7em; border-left: 3px solid var(--line); cursor: pointer; }
+.lx-embed .lx-chapter-quote:hover { background: var(--background-modifier-hover); border-left-color: var(--text-accent); }
+.lx-embed .lx-chapter-quote:focus-visible { outline: 2px solid var(--text-accent); }
+.lx-embed .lx-chapter-date { color: var(--text-accent); }
+.lx-embed .lx-chapter-quote .lx-quote { margin: 0; }

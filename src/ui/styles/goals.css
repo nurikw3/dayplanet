@@ -1,0 +1,52 @@
+/* Большие цели: a construction site next to its papers */
+.lx-goals-card { container-type: inline-size; }
+.lx-goals-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.lx-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 26px 34px; }
+.lx-goal { display: grid; grid-template-columns: 108px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 4px 18px; align-items: start; }
+.lx-goal canvas { grid-row: 1 / span 3; width: 108px; height: 88px; }
+.lx-goal-head { display: grid; gap: 5px; min-width: 0; }
+.lx .lx-goal .lx-goal-name { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.lx .lx-goal-name:focus { outline: none; text-decoration: underline; text-decoration-color: var(--skill, var(--ink-2)); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lx .lx-goal-meta { color: var(--ink-2); font-size: 13px; }
+.lx-goal-body { grid-column: 2; min-width: 0; }
+.lx .lx-goal-body h4 { margin: 10px 0 2px; font-size: 12px; }
+.lx .lx-goal-row { width: 100%; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 4px 0; font-size: 14px; overflow-wrap: anywhere; }
+.lx-goal-row > :first-child { color: var(--ink-2); font-size: 13px; }
+.lx .lx-goal-row.is-link > :first-child { text-decoration: underline; text-decoration-color: var(--mute); text-underline-offset: 3px; }
+.lx .lx-goal-row.is-link:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.lx-goals-card small { margin-left: 9px; color: var(--ink-2); font-size: 12px; font-weight: 400; }
+.lx-goal-foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 0; font-size: 13px; }
+.lx .lx-goal-form { margin-bottom: 20px; }
+.lx-goal-form .lx-hint { flex-basis: 100%; }
+.lx .lx-quest-form input[type='date'] { flex: 0 1 150px; min-width: 130px; color-scheme: dark; }
+.lx-goals-built { max-width: 720px; }
+.lx .lx-goals-built li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.lx-goals-built canvas { width: 54px; height: 44px; }
+.lx-goals-card > :is(.lx-empty, .lx-note) { margin-bottom: 14px; }
+.lx-goals-card .lx-note:empty { display: none; }
+
+/* A quest and its goal */
+.lx-quest-form select { max-width: 100%; text-overflow: ellipsis; }
+.lx-quests .lx-quest-form select + select { flex: 1 1 150px; min-width: 0; max-width: 260px; }
+/* A block of its own, so the line through a closed quest does not cross it. */
+.lx .lx-quest-goal { display: inline-block; font-size: 12px; white-space: normal; }
+.lx .lx-stake [aria-pressed='true'] { border-color: var(--ink); }
+.lx .lx-stake-open { margin-right: 14px; }
+.lx .lx-stake .lx-small { white-space: normal; }
+
+/* Conditions and titles */
+.lx-steps { margin-bottom: 4px; }
+.lx .lx-steps h4 span { margin-left: 8px; color: var(--ink-2); font-weight: 400; }
+.lx .lx-step { padding: 5px 0; border-top: 0; font-size: 14px; }
+.lx .lx-steps > .lx-link { margin-top: 4px; font-size: 13px; }
+.lx .lx-step-form { margin: 6px 0 0; align-items: center; }
+.lx .lx-goal-name:has(> .lx-earned) { color: var(--ink-2); font-weight: 400; font-size: 14px; }
+.lx .lx-earned { display: block; color: var(--ink); font-weight: 700; font-size: 16px; }
+.lx-goals-built .lx-goals-links { justify-content: flex-end; align-items: center; font-size: 13px; }
+.lx .lx-rank { display: block; margin: 4px 0; font: 400 max(.5em, 15px)/1.4 var(--body); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
+@container (max-width: 520px) {
+  .lx-goal canvas { grid-row: auto; }
+  .lx-goal :is(.lx-goal-body, .lx-goal-foot) { grid-column: 1 / -1; }
+  .lx .lx-goals-built li { grid-template-columns: 54px minmax(0, 1fr); }
+  .lx-goals-built .lx-goals-links { grid-column: 2; justify-content: flex-start; }
+}

@@ -1,0 +1,19 @@
+/* Часы по навыкам */
+.lx-hours-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px 36px; }
+.lx-hours-body > * { min-width: 0; }
+.lx-hours-body > * > h4 { margin-top: 0; }
+.lx .lx-hours-rows { display: grid; gap: 9px; margin-top: 16px; }
+.lx-hours-rows li { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; line-height: 1.35; }
+.lx-hours-name { overflow-wrap: anywhere; }
+.lx-hours-line { display: flex; align-items: center; gap: 8px; }
+/* The value stands after its bar, so every bar leaves the same room for the longest one. */
+.lx-hours-line i { flex: none; width: calc((100% - 98px) * var(--share)); min-width: 2px; height: 14px; background: var(--skill); }
+.lx-hours-line b { font-size: 12px; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lx-hours-plot { min-height: 170px; }
+.lx-hours-hit { fill: transparent; }
+.lx-hours-week:hover .lx-hours-hit { fill: color-mix(in srgb, var(--ink) 9%, transparent); }
+.lx-hours-tip { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px; }
+.lx-hours-tip i { width: 10px; height: 10px; }
+.lx .lx-hours-note { margin-top: 16px; max-width: 78ch; text-wrap: pretty; }
+.lx-hours .lx-table th { white-space: nowrap; }
+.lx .lx-hours .lx-empty { max-width: none; }

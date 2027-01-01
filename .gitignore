@@ -1,0 +1,7 @@
+node_modules
+dist
+demo/index.html
+coverage
+.DS_Store
+.claude/worktrees
+launch
