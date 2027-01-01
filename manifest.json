@@ -1,7 +1,7 @@
 {
   "id": "dayplanet",
   "name": "DayPlanet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.8.7",
   "description": "Turns your daily notes into a growing planet: Claude reads the day and finds what you did, with XP, skills, quests, goals and streaks.",
   "author": "nurasyk",
