@@ -4,7 +4,9 @@
 
 DayPlanet is an [Obsidian](https://obsidian.md) plugin that turns your daily notes into a small pixel planet. You write a diary the way you always did. Claude reads the day, finds what you actually did and grades the effort. Your skills become continents, breakthroughs become landmarks, big goals become towers.
 
-![Writing a note, pressing Update, and the planet changing](docs/write.gif)
+[![A 30 second film about DayPlanet](docs/promo.gif)](docs/dayplanet.mp4)
+
+**[Watch it with sound](docs/dayplanet.mp4)** (30 seconds)
 
 *The diary in these recordings is made up. The reviews and the new title are real answers from Claude.*
 
@@ -12,11 +14,13 @@ DayPlanet is an [Obsidian](https://obsidian.md) plugin that turns your daily not
 
 **Claude reads, you write.** There are no forms to fill in. Write an ordinary note with a date in its title, press **Update**, and Claude lists what you did. Every item comes with the exact words from your note that prove it. If the quote is not in the note, the item is thrown away. You can correct any grade, and the next reviews follow your measure.
 
+![Writing a note, pressing Update, and the planet changing](docs/write.gif)
+
 **You are compared only with yourself.** XP depends on the depth of the effort, from a brief touch to a breakthrough, and is capped per day, so a long entry cannot outscore real work. There are no leaderboards. A skill you leave for a while goes under fog, and one new deed clears it.
 
 ![Your planet a month ago next to today](docs/chronicle.gif)
 
-**Goals end with a title.** Set a goal for a month or three and add your own conditions. Only you decide when it is reached. Then Claude invents a title for it, like *Poet-Waker of Small Machines* for finally understanding transformers.
+**Goals end with a title.** Set a goal for a month or three and add your own conditions. Only you decide when it is reached. Then Claude invents a title for it, like *Poet of the Homemade Machine* for finally understanding transformers.
 
 ![Closing a goal and getting a title](docs/title.gif)
 
