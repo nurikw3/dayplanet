@@ -2,6 +2,7 @@ import { TFile, normalizePath, type App } from 'obsidian';
 import { MIN_DAYS, chapterFromLlm, chapterFromNote, chapterToNote, daysOf, periodById } from '../core/chapters';
 import { dateFromTitle, isDate, lifeDay } from '../core/dates';
 import { deedsOf } from '../core/deeds';
+import { appendAward, newAward, parseAwards, removeAward, restoreAward, type AwardInput } from '../core/awards';
 import { appendGoal, finishGoal, goalProgress, moveGoal, newGoal, parseGoals, pinGoals, reopenGoal } from '../core/goals';
 import { addStep, removeStep, setTitle, titleFromLlm, toggleStep } from '../core/goalSteps';
 import { countedGains, hashText, lineOfQuote, rejectedGains, reviewFromLlm, reviewFromNote, reviewToNote, updateReviewNote } from '../core/journal';
@@ -9,7 +10,7 @@ import { findMisdated } from '../core/misdated';
 import { appendQuest, attachQuest, diaryText, parseQuests, parseQuickQuest, removeQuest, restoreQuest, stakeQuest, toggleQuest } from '../core/quests';
 import { checkStake } from '../core/stakes';
 import { buildLedger, sumXp } from '../core/xp';
-import type { Chapter, DayEntry, Goal, GoalStep, LifeState, Quest, Review, Skill } from '../core/types';
+import type { Chapter, DayEntry, Goal, GoalStep, LifeState, OwnAward, Quest, Review, Skill } from '../core/types';
 import { buildChapterPrompt, chapterSchema, chapterSystemPrompt } from '../llm/chapterPrompt';
 import { askClaude } from '../llm/claudeCli';
 import { buildPrompt, openGoals, reviewSchema, systemPrompt } from '../llm/prompt';
@@ -33,7 +34,7 @@ function groupByDay(notes: readonly Note[], ids: readonly string[]): (DayEntry &
   });
 }
 
-/** Reads the user's own notes; writes only reviews, chapters, the lists of quests and goals, ticked checkboxes and the removal of a quest. */
+/** Reads the user's own notes; writes only reviews, chapters, the lists of quests, goals and awards, ticked checkboxes and the removal of a quest. */
 export class LifeStore {
   constructor(private readonly app: App, private readonly settings: () => LifeSettings) {}
 
@@ -41,22 +42,23 @@ export class LifeStore {
   today(): string {
     const now = new Date();
     const calendarDay = lifeDay(now);
-    const hasNote = this.app.vault.getMarkdownFiles().some((f) => this.diaryDate(f.path) === calendarDay);
-    return hasNote ? calendarDay : lifeDay(now, this.settings().dayStartHour);
+    return this.hasEntry(calendarDay) ? calendarDay : lifeDay(now, this.settings().dayStartHour);
   }
+  hasEntry(day: string): boolean { return this.app.vault.getMarkdownFiles().some((f) => this.diaryDate(f.path) === day); }
   questsPath(): string { return this.ownPath(this.ownName('Квесты', 'Quests')); }
   goalsPath(): string { return this.ownPath(this.ownName('Цели', 'Goals')); }
+  awardsPath(): string { return this.ownPath(this.ownName('Достижения', 'Awards')); }
   isOwn(path: string): boolean { return path.startsWith(`${this.settings().folder}/`); }
   concerns(path: string): boolean { return this.isOwn(path) || this.diaryDate(path) !== null; }
 
   async load(): Promise<Omit<LifeState, 'reader'>> {
-    const { layout, streakLook, title, skills } = this.settings();
+    const { layout, streakLook, title, orbit, skills } = this.settings();
     const ids = skillIds(skills);
-    const [notes, reviews, chapters, questList, goalList] = await Promise.all([
-      this.notes(), this.reviews(), this.chapters(), this.read(this.questsPath()), this.read(this.goalsPath()),
+    const [notes, reviews, chapters, questList, goalList, awardList] = await Promise.all([
+      this.notes(), this.reviews(), this.chapters(), this.read(this.questsPath()), this.read(this.goalsPath()), this.read(this.awardsPath()),
     ]);
     return {
-      today: this.today(), layout, streakLook, title, skills, reviews, goals: parseGoals(goalList, ids), chapters,
+      today: this.today(), layout, streakLook, title, skills, reviews, goals: parseGoals(goalList, ids), awards: parseAwards(awardList, ids), orbit, chapters,
       misdated: findMisdated(notes.map((n) => ({ name: n.path.slice(n.path.lastIndexOf('/') + 1, -3), date: n.date, created: n.created }))),
       entries: groupByDay(notes, ids).map(({ date, hash, path }) => ({ date, hash, path })),
       quests: [
@@ -156,6 +158,22 @@ export class LifeStore {
   async addStep(goal: Goal, text: string): Promise<void> { await this.editGoal((old) => addStep(old, goal, text)); }
   async toggleStep(step: GoalStep): Promise<void> { await this.editGoal((old) => toggleStep(old, step)); }
   async removeStep(step: GoalStep): Promise<void> { await this.editGoal((old) => removeStep(old, step)); }
+
+  /** Returns the id of the new award. */
+  async addAward(input: AwardInput): Promise<string> {
+    const ids = skillIds(this.settings().skills);
+    const award = newAward(input, this.today(), ids);
+    let id = '';
+    await this.edit(this.awardsPath(), (old) => {
+      const next = appendAward(old, award);
+      id = parseAwards(next, ids).at(-1)!.id;
+      return next;
+    });
+    return id;
+  }
+  async removeAward(award: OwnAward): Promise<void> { await this.edit(this.awardsPath(), (old) => removeAward(old, award)); }
+  async restoreAward(award: OwnAward): Promise<void> { await this.edit(this.awardsPath(), (old) => restoreAward(old, award)); }
+  async openAwards(): Promise<void> { await this.openOwn(this.awardsPath()); }
 
   /** Claude gives a name to a goal that the user has already closed. */
   async nameGoal(id: string): Promise<void> {

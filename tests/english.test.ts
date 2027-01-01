@@ -78,7 +78,7 @@ describe('similar deeds in English', () => {
 });
 
 describe('files', () => {
-  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4 } as const;
+  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
   const store = (files: Record<string, string>) => { const vault = fakeApp(files); return { ...vault, store: new LifeStore(vault.app, () => settings) }; };
 
   test('a new vault gets English names', async () => {

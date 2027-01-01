@@ -36,7 +36,7 @@ export const goalKey = (id: string): string => `goal-name-${id}`;
 
 /** The form and the date lie outside of the redrawn list, so a refresh never eats what is being typed. */
 export class GoalPanel {
-  private readonly input = el('input', { type: 'text', 'aria-label': t('Новая цель', 'New goal'), 'data-key': 'goal-text', placeholder: t('медаль на Kaggle', 'run a half marathon'), enterkeyhint: 'done' });
+  private readonly input = el('input', { type: 'text', 'aria-label': t('Новая цель', 'New goal'), 'data-key': 'goal-text', placeholder: t('пробежать полумарафон', 'run a half marathon'), enterkeyhint: 'done' });
   private readonly skill = el('select', { 'aria-label': t('Навык цели', 'Skill of the goal'), 'data-key': 'goal-skill' });
   private readonly due = el('input', { type: 'date', 'aria-label': t('Срок, если он есть', 'Deadline, if there is one'), 'data-key': 'goal-due' });
   private readonly moved = el('input', { type: 'date', 'aria-label': t('Новый срок', 'New deadline'), 'data-key': 'goal-moved' });

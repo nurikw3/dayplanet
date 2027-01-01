@@ -1,0 +1,57 @@
+/* Календарь */
+.workspace-leaf-content[data-type='dayplanet-calendar'] .lx-view { padding: 0; }
+.workspace-leaf-content[data-type='dayplanet-calendar'] .lx { display: flex; flex-direction: column; }
+.lx-calendar { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 28px 20px; box-sizing: border-box; }
+.lx-calendar-head { display: flex; align-items: center; gap: 10px; }
+.lx .lx-calendar-head h3 { flex: 1; font-size: 17px; }
+.lx .lx-calendar-head .lx-link { margin-right: 6px; }
+
+/* What the colours mean. A touch leaves one of them bright. */
+.lx-calendar-skills { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-left: -8px; }
+.lx .lx-calendar-skills button { display: flex; align-items: center; gap: 8px; padding: 3px 8px; font-size: 13px; }
+.lx-calendar-skills i { width: 10px; height: 10px; background: var(--skill); }
+.lx-calendar-skills span { color: var(--ink-2); }
+.lx .lx-calendar-skills button:hover { background: var(--panel); }
+.lx .lx-calendar-skills button[aria-pressed='true'] { background: var(--panel); box-shadow: inset 0 0 0 2px var(--skill); }
+
+.lx-calendar-grid { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(110px, 1fr); gap: 5px; }
+.lx-calendar-weekday { font-size: 13px; color: var(--ink-2); padding-left: 8px; }
+.lx-calendar-day { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 4px 7px 6px; border: 2px solid transparent; background: color-mix(in srgb, var(--panel) 55%, var(--bg)); transition: border-color 120ms; }
+.lx-calendar-day.has-entry { background: var(--panel); border-color: var(--line); }
+.lx-calendar-day.has-entry:hover { border-color: var(--mute); }
+.lx-calendar-day.is-ahead { background: none; border-color: color-mix(in srgb, var(--line) 45%, transparent); }
+.lx-calendar-day.is-today { border-color: var(--ink); }
+.lx-calendar :is(.lx-calendar-open, .lx-calendar-number) { font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+.lx .lx-calendar-open { color: var(--ink); font-weight: 700; }
+.lx .lx-calendar-open::after { content: ''; position: absolute; inset: 0; }
+.lx .lx-calendar-open:focus-visible { outline: none; }
+.lx .lx-calendar-open:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.lx-calendar-items { display: grid; gap: 2px; min-width: 0; }
+.lx .lx-calendar-item { --tone: var(--skill, var(--mute)); display: block; min-width: 0; padding: 1px 6px; border-left: 4px solid var(--tone); background: color-mix(in srgb, var(--tone) 30%, var(--panel)); font-size: 12px; line-height: 1.4; color: var(--ink); transition: opacity 120ms, background-color 120ms; }
+.lx-calendar-item > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx button.lx-calendar-item { position: relative; }
+.lx button.lx-calendar-item:hover { background: color-mix(in srgb, var(--tone) 55%, var(--panel)); }
+.lx .lx-calendar-item.is-dim { opacity: .25; }
+.lx-calendar-more, .lx-calendar-note { font-size: 12px; color: var(--ink-2); }
+.lx-calendar-more { position: absolute; top: 4px; right: 7px; }
+.lx-calendar-note i { display: none; }
+
+/* In the sidebar only the colours fit */
+@container (max-width: 760px) {
+  .lx-calendar { min-height: 0; padding: 14px 12px 20px; }
+  .lx-calendar-head { flex-wrap: wrap; gap: 8px; }
+  .lx .lx-calendar-head h3 { font-size: 13px; }
+  .lx .lx-calendar-head .lx-small { padding: 3px 9px; }
+  .lx-calendar-skills { gap: 2px 4px; }
+  .lx .lx-calendar-skills button { gap: 6px; padding: 2px 8px; }
+  .lx-calendar-grid { flex: none; grid-auto-rows: minmax(54px, auto); gap: 3px; }
+  .lx-calendar-weekday { padding-left: 5px; font-size: 12px; }
+  .lx-calendar-day { padding: 3px 4px 5px; border-width: 1px; }
+  .lx-calendar-items { display: flex; flex-wrap: wrap; align-items: center; }
+  .lx .lx-calendar-item { width: 9px; height: 9px; padding: 0; border: 0; background: var(--tone); }
+  .lx button.lx-calendar-item:hover { background: var(--ink); }
+  .lx-calendar-item > span, .lx-calendar-note > span { display: none; }
+  .lx-calendar-more { top: 3px; right: 3px; font-size: 10px; line-height: 17px; }
+  .lx-calendar-note i { display: block; width: 9px; height: 9px; border: 2px solid var(--mute); }
+}

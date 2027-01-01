@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Deed } from '../src/core/deeds';
 import type { GoalSite, Stage } from '../src/core/goals';
+import { AWARD_KINDS } from '../src/core/awards';
 import { DEFAULT_SKILLS } from './sampleSkills';
 import { LANDMARK_GAP, angleBetween, buildGlobe, texelOf, type Globe, type Spot } from '../src/ui/hero/globe';
 import type { HeroSkill } from '../src/ui/hero/scene';
@@ -56,7 +57,7 @@ describe('landmarks', () => {
   });
   test('sprites are small, rectangular and every frame has the same size', () => {
     for (const [name, { frames }] of Object.entries(SPRITES)) {
-      const [width, height] = name.startsWith('goal') ? [11, 14] : [9, 11];
+      const [width, height] = name.startsWith('goal') ? [11, 14] : AWARD_KINDS.some((k) => k === name) ? [13, 13] : [9, 11];
       const sizes = new Set(frames.flatMap((rows) => rows.map((row) => `${rows.length}x${row.length}`)));
       expect(sizes.size).toBe(1);
       expect(frames[0]![0]!.length).toBeLessThanOrEqual(width);

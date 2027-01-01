@@ -42,7 +42,7 @@ function groupQuests(quests: readonly Quest[], today: string): [string, Quest[]]
 
 /** The form lives as long as the panel, so a refresh never eats what is being typed. */
 export class QuestPanel {
-  private readonly input = el('input', { type: 'text', 'aria-label': t('Новый квест', 'New quest'), 'data-key': 'quest-text', placeholder: t('разобрать attention !! завтра', 'read the attention paper !! tomorrow'), enterkeyhint: 'done' });
+  private readonly input = el('input', { type: 'text', 'aria-label': t('Новый квест', 'New quest'), 'data-key': 'quest-text', placeholder: t('купить кроссовки !! завтра', 'buy running shoes !! tomorrow'), enterkeyhint: 'done' });
   private readonly select = el('select', { 'aria-label': t('Навык', 'Skill') });
   /** Only there while some goal is open. */
   private readonly goal = el('select', { 'aria-label': t('Большая цель', 'Big goal'), onchange: () => this.followGoal() });

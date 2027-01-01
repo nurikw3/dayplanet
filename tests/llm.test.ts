@@ -15,7 +15,7 @@ const state: LifeState = {
     { date: '2026-11-01', entryHash: '', headline: '', versusSelf: '', suggestions: [], gains: [{ skill: 'ml', what: 'старое', quote: '', depth: 2, minutes: null }] },
   ],
   quests: [{ text: 'закрытый квест', skill: 'ml', due: null, priority: 0, repeat: null, stake: 0, goal: null, done: true, doneOn: '2027-01-01', path: '', line: 0, raw: '' }],
-  goals: [], chapters: [], misdated: [],
+  goals: [], awards: [], orbit: [], chapters: [], misdated: [],
   reader: { busy: null, error: null },
 };
 const fakeClaude = (script: string): string => {

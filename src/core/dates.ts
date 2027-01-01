@@ -38,3 +38,10 @@ export const dayRange = (from: string, to: string): string[] =>
 
 export const formatDay = (iso: string): string =>
   new Date(toUtc(iso)).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+
+/** A year, a month or a day, as far as it is known. */
+export function whenText(when: string): string {
+  if (when.length === 4) return when;
+  const date = new Date(toUtc(`${when}-01`.slice(0, 10)));
+  return date.toLocaleDateString(locale(), { ...(when.length > 7 && { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/ г\.$/, '');
+}

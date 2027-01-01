@@ -24,7 +24,11 @@ DayPlanet is an [Obsidian](https://obsidian.md) plugin that turns your daily not
 
 ![Closing a goal and getting a title](docs/title.gif)
 
-**Everything else a day needs.** Quests in plain words (`read the attention paper !! tomorrow`), daily habits with streaks that forgive a missed day, hours per skill, and chapters in which Claude shows what repeats over a week or a month.
+**Awards fly around your planet.** Titles land there by themselves. Add what you reached elsewhere, a race, a diploma or a Kaggle rank, and it joins them, with everything on a shelf by year. Awards give no XP.
+
+**A calendar in the colours of your skills.** It opens in a window of its own or stands in the sidebar. Every day shows what you did, and a click opens the note at those words.
+
+**Everything else a day needs.** Quests in plain words (`buy running shoes !! tomorrow`), daily habits with streaks that forgive a missed day, hours per skill, and chapters in which Claude shows what repeats over a week or a month.
 
 ![Today, Growth and Goals on one page](docs/scroll.gif)
 
@@ -35,7 +39,7 @@ You need Obsidian 1.8.7 or newer on a computer, and [Claude Code](https://claude
 1. Download `main.js`, `manifest.json` and `styles.css` from the latest release.
 2. Put them into `.obsidian/plugins/dayplanet/` inside your vault.
 3. In Obsidian open **Settings → Community plugins** and turn on **DayPlanet**.
-4. Click the orbit icon on the left, write a note titled with today's date, for example `2027-01-01`, and press **Update**.
+4. Click the orbit icon on the left, write a note titled with today's date, for example `2027-01-01`, and press **Update**. Turn on **Date new notes** in the settings and every new note gets today's date by itself.
 
 Skills, language (English or Russian) and the Claude model are in the plugin settings. DayPlanet is tested on macOS. Windows and Linux should work but have not been tried yet, and reports are welcome.
 
@@ -56,7 +60,8 @@ A month of daily entries with weekly chapters comes to roughly 150,000 tokens. L
 - Claude runs only when you press a button. Nothing is read in the background.
 - Only notes with a date in the title are read, and never the rest of your vault.
 - The text of those notes goes to Anthropic through your own Claude Code, together with what the task needs: the names of past deeds, your corrections, quests and goals. There is no server of ours, no account and no analytics.
-- Reviews, quests and goals are plain Markdown files in your vault. Delete the plugin and they stay yours.
+- Awards you add by hand are never sent to Claude.
+- Reviews, quests, goals and awards are plain Markdown files in your vault. Delete the plugin and they stay yours.
 
 ## Development
 

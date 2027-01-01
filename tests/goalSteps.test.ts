@@ -76,7 +76,7 @@ describe('titles', () => {
 });
 
 describe('a title from Claude', () => {
-  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4 } as const;
+  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
   const PATH = 'LifeExe/Цели.md';
   const DONE = '- [x] Закрыть трансформеры #ml 🏗️ трансформеры ✅ 2027-01-01\n    - [x] свой трансформер\n- [x] Забег 🏗️ забег ✅ 2026-12-01\n    - 🏅 Ветер\n';
   const setup = (text = DONE) => {

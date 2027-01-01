@@ -1,3 +1,4 @@
+import { AwardRing } from './awardRing';
 import { bestTurn, placeAt, project, toRgb, turnTo, wrap, type Globe, type Place, type RGB, type Spot } from './globe';
 import { RIPPLE_S, bodyOf, paintBrackets, paintGlobe, paintLandmarks, paintMoon, paintSpots, skillAtPlace, spotOnDisc, type Disc, type Ripple } from './paint';
 import { noise, type HeroSkill } from './scene';
@@ -7,7 +8,7 @@ import { paintSky, type Sky } from './streakSky';
 export const PIXEL = 4;
 /** Below this width the text sits under the picture instead of beside it. */
 export const NARROW = 720;
-export type Composition = 'overview' | 'orbit' | 'pair';
+export type Composition = 'overview' | 'orbit' | 'pair' | 'awards';
 
 /** How far above the planet's middle the upper moons stand, as a share of the orbit's height (five skills). */
 const TOP_MOONS = 0.81;
@@ -63,6 +64,7 @@ function discs(composition: Composition, w: number, h: number): Disc[] {
   const isNarrow = w * PIXEL < NARROW;
   const at = (x: number, y: number, r: number): Disc => ({ cx: Math.floor(x), cy: Math.floor(y), r: Math.max(8, Math.floor(r)) });
   if (composition === 'orbit') return [orbitDisc(w, h)];
+  if (composition === 'awards') return [at(w / 2, h * 0.47, isNarrow ? Math.min(w * 0.19, h * 0.24) : Math.min(h * 0.3, w * 0.15))];
   if (composition === 'pair') {
     const r = isNarrow ? Math.min(w * 0.17, 34) : Math.min(h * 0.3, w * 0.113); // with the rings it ends where the text begins
     const y = isNarrow ? r + 24 : h * 0.47;
@@ -92,6 +94,8 @@ export class PlanetScene {
   private comets: readonly Comet[] = [];
   private view: Disc[] = [];
   private readonly low = document.createElement('canvas');
+  /** Awards around the planet, when it is their page. */
+  readonly ring = new AwardRing();
   isHeld = false;
   isHovered = false;
   isTyping = false;
@@ -99,7 +103,7 @@ export class PlanetScene {
   constructor(private readonly composition: Composition) {}
 
   /** Movement that follows the hand needs more frames than an idle turn. */
-  get fps(): number { return this.isHeld || (this.aim !== null && Math.abs(wrap(this.aim - this.turn)) > 0.001) || this.splashes.length || this.comets.length ? 30 : 18; }
+  get fps(): number { return this.isHeld || (this.aim !== null && Math.abs(wrap(this.aim - this.turn)) > 0.001) || this.splashes.length || this.comets.length || this.ring.isMoving ? 30 : 18; }
 
   /** With `celebrate`, deeds that were not there before arrive as comets. */
   setGlobes(planets: readonly Planet[], celebrate: boolean): void {
@@ -145,6 +149,7 @@ export class PlanetScene {
 
   step(dt: number): void {
     this.time += dt;
+    this.ring.step(dt);
     this.splashes = this.splashes.filter((s) => this.time - s.ripple.born < RIPPLE_S);
     this.land();
     const ease = 1 - Math.exp(-dt * FOG_SPEED);
@@ -168,6 +173,7 @@ export class PlanetScene {
     this.splashes = [];
     this.comets = [];
     this.fog = this.fogGoal;
+    this.ring.settle();
   }
 
   draw(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -188,6 +194,8 @@ export class PlanetScene {
     if (hasMoon && isMoonNear) this.paintCompanion(pen);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.low, 0, 0, w * PIXEL, h * PIXEL);
+    const disc = this.view[0];
+    if (this.composition === 'awards' && disc) this.ring.paint(ctx, { cx: (disc.cx + 0.5) * PIXEL, cy: (disc.cy + 0.5) * PIXEL, r: (disc.r + 0.5) * PIXEL }, width, height, this.time);
   }
 
   hit(x: number, y: number): Hit | null {
@@ -256,7 +264,7 @@ export class PlanetScene {
     splashes.forEach((s) => this.paintSparks(pen, s, disc));
     if (isLast) {
       this.comets.forEach((c) => this.paintComet(pen, c, disc));
-      if (this.composition !== 'orbit') paintBrackets(pen, disc.cx, disc.cy, disc.r + 6, 6);
+      if (this.composition !== 'orbit' && this.composition !== 'awards') paintBrackets(pen, disc.cx, disc.cy, disc.r + 6, 6);
     }
     const chosen = spots.find((s) => s.id === this.selected);
     const at = chosen && spotOnDisc(chosen, disc, this.turn);

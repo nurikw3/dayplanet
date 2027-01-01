@@ -9,7 +9,7 @@ import { fakeApp } from './obsidianMock';
 const askClaude = vi.hoisted(() => vi.fn());
 vi.mock('../src/llm/claudeCli', () => ({ askClaude }));
 
-const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', title: '', skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4 } as const;
+const settings = { folder: 'LifeExe', language: 'auto', layout: 'overview', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
 const NOTE = 'Отправил сабмит.\n- [ ] прочитать правила #ml\n';
 const GOALS = 'LifeExe/Цели.md';
 const setup = (goals?: string) => {
@@ -92,5 +92,22 @@ describe('goals and Claude', () => {
     expect(JSON.stringify(askClaude.mock.calls[0]![0])).not.toMatch(/goal/);
     expect((await store.load()).reviews[0]!.gains[0]).not.toHaveProperty('goal');
     expect(paths()).not.toContain(GOALS);
+  });
+});
+
+describe('awards in the vault', () => {
+  const AWARDS = 'LifeExe/Достижения.md';
+  test('a new award creates the file, and a removed one comes back to its place', async () => {
+    const { store, text } = setup();
+    const id = await store.addAward({ text: 'Kaggle Competitions Expert', kind: 'cup', skill: 'ml', when: '2026-10', url: null });
+    await store.addAward({ text: 'Диплом', kind: 'diploma', skill: null, when: null, url: null });
+    const before = text(AWARDS);
+    expect(before).toBe('- 🏆 Kaggle Competitions Expert #ml 📅 2026-10\n- 🎓 Диплом\n');
+    const { awards, orbit, entries, quests } = await store.load();
+    expect([awards[0]!.id, orbit, entries.length, quests.length]).toEqual([id, [], 1, 1]);
+    await store.removeAward(awards[0]!);
+    expect(text(AWARDS)).toBe('- 🎓 Диплом\n');
+    await store.restoreAward(awards[0]!);
+    expect(text(AWARDS)).toBe(before);
   });
 });

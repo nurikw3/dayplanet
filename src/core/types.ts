@@ -58,6 +58,19 @@ export interface Goal {
   readonly raw: string;
 }
 
+/** Something reached outside of the diary. Lives as a line in `Достижения.md`. */
+export interface OwnAward {
+  readonly id: string;
+  readonly text: string;
+  readonly kind: 'cup' | 'medal' | 'star' | 'diploma' | 'rocket';
+  readonly skill: string | null;
+  /** A year, a month or a day. */
+  readonly when: string | null;
+  readonly url: string | null;
+  readonly line: number;
+  readonly raw: string;
+}
+
 export type ChapterKind = 'week' | 'month';
 export interface ChapterQuote { readonly date: string; readonly quote: string }
 /** A pattern across many days. Without quotes that really are in the diary it is dropped. */
@@ -127,6 +140,9 @@ export interface LifeState {
   readonly reviews: readonly Review[];
   readonly quests: readonly Quest[];
   readonly goals: readonly Goal[];
+  readonly awards: readonly OwnAward[];
+  /** Ids of the awards that fly around the planet, empty for the newest. */
+  readonly orbit: readonly string[];
   readonly chapters: readonly Chapter[];
   readonly misdated: readonly Misdated[];
   readonly reader: ReaderStatus;

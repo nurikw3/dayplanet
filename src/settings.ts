@@ -10,16 +10,18 @@ export interface LifeSettings {
   readonly layout: LayoutId;
   readonly streakLook: StreakLook;
   readonly title: string;
+  readonly orbit: readonly string[];
   readonly skills: readonly Skill[];
   readonly model: string;
   readonly claudePath: string;
   readonly dayStartHour: number;
+  readonly dateNotes: boolean;
 }
 
 export const DEFAULT_FOLDER = 'DayPlanet';
 /** The language has to be known first: the skills are named in it. */
 export const defaultSettings = (): LifeSettings => ({
-  folder: DEFAULT_FOLDER, language: 'auto', layout: 'compact', streakLook: 'rings', title: '', skills: defaultSkills(), model: 'sonnet', claudePath: '', dayStartHour: 4,
+  folder: DEFAULT_FOLDER, language: 'auto', layout: 'compact', streakLook: 'rings', title: '', orbit: [], skills: defaultSkills(), model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false,
 });
 
 export class LifeSettingTab extends PluginSettingTab {
@@ -45,6 +47,8 @@ export class LifeSettingTab extends PluginSettingTab {
       .addDropdown((d) => d.addOptions({ haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' }).setValue(settings.model).onChange((model) => plugin.saveSettings({ model })));
     new Setting(containerEl).setName(t('День начинается в', 'The day starts at')).setDesc(t('До этого часа дашборд считает, что ещё идёт вчерашний день.', 'Until this hour the dashboard treats it as still yesterday.'))
       .addSlider((s) => s.setLimits(0, 8, 1).setValue(settings.dayStartHour).setDynamicTooltip().onChange((dayStartHour) => plugin.saveSettings({ dayStartHour })));
+    new Setting(containerEl).setName(t('Дата в новой заметке', 'Date new notes')).setDesc(t('Новая пустая заметка сразу называется сегодняшней датой. Вторая за день остаётся без даты.', 'A new empty note is named after today. A second one that day is left untitled.'))
+      .addToggle((toggle) => toggle.setValue(settings.dateNotes).onChange((dateNotes) => plugin.saveSettings({ dateNotes })));
     new Setting(containerEl).setName(t('Путь к claude', 'Path to claude')).setDesc(t('Пусто — найти автоматически.', 'Leave empty to find it automatically.'))
       .addText((t) => t.setPlaceholder('/opt/homebrew/bin/claude').setValue(settings.claudePath).onChange((v) => plugin.saveSettings({ claudePath: v.trim() })));
     new Setting(containerEl).setName(t('Папка плагина', 'Plugin folder')).setDesc(t('Здесь лежат разборы, главы, списки квестов и целей. Твои заметки остаются там, где ты их пишешь. При смене папки старые файлы не переносятся.', 'Reviews, chapters, quests and goals live here. Your own notes stay where you write them. Changing the folder does not move old files.'))

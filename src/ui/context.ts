@@ -5,6 +5,7 @@ import type { Step } from '../core/timeline';
 import { streaksOf, type Streaks } from '../core/streaks';
 import type { LifeState, LayoutId, Review, StreakLook } from '../core/types';
 import { buildLedger, levelOf, sumXp, type LedgerRow } from '../core/xp';
+import type { AwardActions } from './awardPage';
 import type { Tip } from './charts';
 import type { GoalActions, GoalPanel } from './goalPanel';
 import { buildGlobe, type Globe } from './hero/globe';
@@ -16,6 +17,8 @@ import type { QuestActions, QuestPanel } from './questPanel';
 export interface DashboardActions {
   /** Opens the diary of a day, at the quoted words when given. */
   openDay(date: string, quote?: string): void;
+  /** Opens the calendar, a window of its own. Missing where there are no windows, as in the demo. */
+  openCalendar?(): void;
   /** Sends unread days to Claude. */
   update(): void;
   stop(): void;
@@ -27,6 +30,7 @@ export interface DashboardActions {
   editReview(date: string, change: (review: Review) => Review): Promise<void>;
   readonly quests: QuestActions;
   readonly goals: GoalActions;
+  readonly awards: AwardActions;
 }
 
 export type SideTab = 'day' | 'skill' | 'quests' | 'chapter';

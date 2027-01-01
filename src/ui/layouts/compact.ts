@@ -5,6 +5,7 @@ import { todayQuests } from '../../core/quests';
 import { habitKey } from '../../core/streaks';
 import type { Quest } from '../../core/types';
 import { gainXp } from '../../core/xp';
+import { AwardPage } from '../awardPage';
 import { deedCard, drawCharts, growthCard, hoverTip, lastReview, levelBar, levelTitle, pick, reviewSection, skillStrip } from '../cards';
 import { chapterCard } from '../chapterCard';
 import { GlobeCache, skyAt, type DashContext, type Layout, type SideTab, type UiState } from '../context';
@@ -18,18 +19,18 @@ import { PageScroll } from '../pageScroll';
 import { removeButton } from '../removeButton';
 import { quoted, t } from '../../i18n';
 
-type Page = 'today' | 'growth' | 'goals';
+type Page = 'today' | 'growth' | 'goals' | 'awards';
 type Fold = 'review' | 'quests' | 'echo' | 'hours' | 'chapter';
 const FOLD_PAGE: Record<Fold, Page> = { review: 'today', quests: 'today', echo: 'today', hours: 'growth', chapter: 'goals' };
 
-const pageOptions = (): readonly (readonly [Page, string])[] => [['today', t('Сегодня', 'Today')], ['growth', t('Рост', 'Growth')], ['goals', t('Цели', 'Goals')]];
+const pageOptions = (): readonly (readonly [Page, string])[] => [['today', t('Сегодня', 'Today')], ['growth', t('Рост', 'Growth')], ['goals', t('Цели', 'Goals')], ['awards', t('Достижения', 'Awards')]];
 /** Where a tab of the other views lives here. */
 const PAGE_OF: Record<SideTab, Page> = { day: 'today', skill: 'growth', quests: 'goals', chapter: 'goals' };
 const MAX_QUESTS = 7;
 const MAX_DEEDS = 5;
 const RANGE_TEXT = (days: number): string => (days === 365 ? t('за год', 'over the year') : t(`за ${days} дней`, `in ${days} days`));
 
-/** One page in three screens: what happened today, how it grows, what it is for. The tabs follow the scrolling. */
+/** One page in four screens: what happened today, how it grows, what it is for, what has been reached. The tabs follow the scrolling. */
 export function createCompact(first: DashContext): Layout {
   let ctx = first;
   /** What is unfolded. One thing on each screen, so the page stays short and nothing closes out of sight. */
@@ -50,10 +51,11 @@ export function createCompact(first: DashContext): Layout {
   const hero = el('div', { class: 'lx-compact-hero' }, stage.canvas, answer, today);
   const growth = el('div', { class: 'lx-compact-page' });
   const goals = el('div', { class: 'lx-compact-page' });
+  const awards = new AwardPage(first, globes);
   const pages = el('div', {}, growth, goals);
-  const root = el('div', { class: 'lx-compact' }, head, hero, pages);
+  const root = el('div', { class: 'lx-compact' }, head, hero, pages, awards.root);
   const markTab = (): void => tabs.querySelectorAll<HTMLElement>('[data-page]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.page === shown)));
-  const scroll = new PageScroll<Page>(root, head, [['today', hero], ['growth', growth], ['goals', goals]], (id) => { shown = id; markTab(); });
+  const scroll = new PageScroll<Page>(root, head, [['today', hero], ['growth', growth], ['goals', goals], ['awards', awards.root]], (id) => { shown = id; markTab(); });
   stage.listenOn(hero);
 
   const toggle = (next: Fold, focus?: string) => (): void => {
@@ -153,6 +155,7 @@ export function createCompact(first: DashContext): Layout {
       today.replaceChildren(...present(daySummary(), questSummary(), echo()));
       growth.replaceChildren(...growthCards());
       goals.replaceChildren(goalsCard(ctx), chapter());
+      awards.render(ctx);
     },
     measure(next) {
       drawCharts(next, pages);
@@ -164,7 +167,7 @@ export function createCompact(first: DashContext): Layout {
       if (isOpening) requestAnimationFrame(() => requestAnimationFrame(() => scroll.go(id, false)));
       else scroll.go(id);
     },
-    setTyping: (isTyping) => stage.setTyping(isTyping),
-    destroy: () => { scroll.destroy(); stage.destroy(); },
+    setTyping: (isTyping) => { stage.setTyping(isTyping); awards.setTyping(isTyping); },
+    destroy: () => { scroll.destroy(); stage.destroy(); awards.destroy(); },
   };
 }

@@ -60,6 +60,7 @@ export class Dashboard {
       if (this.ui.deed) this.set({ deed: null });
       this.foldViews(null);
     });
+    if (actions.openCalendar) this.top.append(el('button', { type: 'button', class: 'lx-link', 'data-key': 'calendar', onclick: () => actions.openCalendar?.() }, t('Календарь', 'Calendar')));
     this.mount();
     this.resizer.observe(this.root);
   }

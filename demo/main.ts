@@ -1,9 +1,10 @@
+import { appendAward, newAward, parseAwards, removeAward } from '../src/core/awards';
 import { appendGoal, finishGoal, moveGoal, newGoal, parseGoals, reopenGoal } from '../src/core/goals';
 import { addStep, removeStep, setTitle, toggleStep } from '../src/core/goalSteps';
 import { appendQuest, attachQuest, parseQuickQuest, removeQuest, stakeQuest, toggleQuest } from '../src/core/quests';
 import { TITLE_JOB, type LayoutId, type ReaderStatus, type Review, type StreakLook } from '../src/core/types';
 import { Dashboard } from '../src/ui/dashboard';
-import { DEMO_GOALS, DEMO_QUESTS, DEMO_SKILLS, TODAY, TODAY_REVIEW, demoState } from './demoState';
+import { DEMO_AWARDS, DEMO_GOALS, DEMO_QUESTS, DEMO_SKILLS, TODAY, TODAY_REVIEW, demoState } from './demoState';
 
 const params = new URLSearchParams(location.search);
 const isEmpty = params.has('empty');
@@ -14,11 +15,13 @@ let layout = (params.get('view') ?? 'compact') as LayoutId;
 let look = (params.get('streak') ?? 'rings') as StreakLook;
 let quests = isEmpty ? '' : DEMO_QUESTS;
 let goals = isEmpty ? '' : DEMO_GOALS;
+let awards = isEmpty ? '' : DEMO_AWARDS;
+let orbit: readonly string[] = [];
 const ids = DEMO_SKILLS.map((s) => s.id);
 let reviews: readonly Review[] = isEmpty ? [] : demoState('', '', layout).reviews.filter((r) => r.date !== TODAY || !params.has('unread'));
 let reader: ReaderStatus = { busy: null, error: null };
 const current = () => {
-  const state = demoState(quests, goals, layout, reviews, look);
+  const state = demoState(quests, goals, layout, reviews, look, awards, orbit);
   const isRead = isEmpty || reviews.some((r) => r.date === TODAY);
   return { ...state, reader, entries: isRead ? state.entries : [...state.entries, { date: TODAY, hash: 'demo', path: `${TODAY}.md` }] };
 };
@@ -66,6 +69,12 @@ const dashboard = new Dashboard(current(), {
       }, READING_MS);
     },
     show: () => undefined,
+    openFile: () => undefined,
+  },
+  awards: {
+    add: async (input) => { awards = appendAward(awards, newAward(input, TODAY, ids)); refresh(); return parseAwards(awards, ids).at(-1)!.id; },
+    remove: async (award) => { awards = removeAward(awards, award); refresh(); },
+    choose: (next) => { orbit = next; refresh(); },
     openFile: () => undefined,
   },
 });

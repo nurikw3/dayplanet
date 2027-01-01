@@ -1,4 +1,5 @@
 import { addDays, dayRange } from '../src/core/dates';
+import { parseAwards } from '../src/core/awards';
 import { parseGoals } from '../src/core/goals';
 import { parseQuests } from '../src/core/quests';
 import type { Gain, LifeState, Review, Skill } from '../src/core/types';
@@ -89,10 +90,19 @@ export const DEMO_GOALS = `- [ ] Understand transformers #ml 🏗️ transformer
 - [x] My own Telegram bot #dev 🏗️ bot 📅 2026-12-01 ✅ 2026-11-24
     - 🏅 Keeper of the First Release
 `;
-export const demoState = (questsMd: string, goalsMd: string, layout: LifeState['layout'], reviews: readonly Review[] = [...history, TODAY_REVIEW], streakLook: LifeState['streakLook'] = 'rings'): LifeState => ({
+export const DEMO_AWARDS = `- 🏆 [First place at a city hackathon](https://example.com) #dev 📅 2026-09
+- 🏅 First 10 km race #body 📅 2026-11
+- 🎓 Machine learning course #ml 📅 2026-06
+- 🚀 Released my first app #dev 📅 2025-12
+- ⭐ Spoke at a meetup #mind 📅 2026-04
+- 🏅 Silver in a math olympiad #algo 📅 2024
+- 🎓 Finished school with honours 📅 2024-06
+`;
+export const demoState = (questsMd: string, goalsMd: string, layout: LifeState['layout'], reviews: readonly Review[] = [...history, TODAY_REVIEW], streakLook: LifeState['streakLook'] = 'rings', awardsMd = DEMO_AWARDS, orbit: readonly string[] = []): LifeState => ({
   today: TODAY, layout, streakLook, title: '', skills: DEMO_SKILLS, reviews,
   entries: reviews.map((r) => ({ date: r.date, hash: r.entryHash, path: `${r.date}.md` })),
   goals: parseGoals(goalsMd, DEMO_SKILLS.map((s) => s.id)), chapters: demoChapters(reviews.map((r) => ({ date: r.date, hash: r.entryHash, path: '' })), TODAY).filter((c) => c.days.length), misdated: [],
+  awards: parseAwards(awardsMd, DEMO_SKILLS.map((s) => s.id)), orbit,
   reader: { busy: null, error: null },
   quests: parseQuests(questsMd, DEMO_SKILLS.map((s) => s.id)),
 });

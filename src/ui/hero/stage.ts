@@ -1,3 +1,4 @@
+import type { AwardMoon, AwardPoint } from './awardRing';
 import { PlanetScene, type Composition, type Hit, type Planet } from './planetScene';
 
 const MAX_STEP_S = 0.1;
@@ -6,6 +7,8 @@ const CLICK_SLOP = 5;
 export interface StageEvents {
   onPick(hit: Hit): void;
   onHover(hit: Hit | null, x: number, y: number): void;
+  /** Where the awards are now, in CSS pixels: their names follow them. */
+  onAwards?(points: readonly AwardPoint[]): void;
 }
 
 /** Owns the canvas: sizing, frame rate, pausing when unseen, reduced motion, and the hand on the planet. */
@@ -42,6 +45,9 @@ export class Stage {
 
   setGlobes(planets: readonly Planet[], celebrate = false): void { this.scene.setGlobes(planets, celebrate && !this.calm.matches); this.redraw(); this.wake(); }
   select(deed: string | null, focus: string): void { this.scene.select(deed, focus); this.redraw(); this.wake(); }
+  setAwards(moons: readonly AwardMoon[], chosen: string | null): void { this.scene.ring.set(moons, chosen); this.redraw(); this.wake(); }
+  /** A moving name is hard to click. */
+  holdAwards(isHeld: boolean): void { this.scene.ring.isHeld = isHeld; }
   setTyping(isTyping: boolean): void { this.scene.isTyping = isTyping; }
 
   destroy(): void {
@@ -102,6 +108,7 @@ export class Stage {
     this.scene.step(dt);
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.scene.draw(this.ctx, width, height);
+    this.events.onAwards?.(this.scene.ring.points);
   }
 
   private redraw(): void {

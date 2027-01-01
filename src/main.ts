@@ -7,6 +7,8 @@ import { LifeSettingTab, defaultSettings, type LifeSettings } from './settings';
 import { chapterBody } from './ui/chapterCard';
 import { reviewCard } from './ui/reviewCard';
 import { LifeStore } from './vault/lifeStore';
+import { dateNewNote } from './vault/newNote';
+import { CALENDAR_TYPE, CalendarView } from './calendarView';
 import { LifeView, VIEW_TYPE } from './view';
 import { language, languageFrom, setLanguage, t, type LanguageChoice } from './i18n';
 
@@ -25,9 +27,12 @@ export default class DayPlanetPlugin extends Plugin {
     this.settings = { ...defaultSettings(), ...saved };
     this.day = this.store.today();
     this.registerView(VIEW_TYPE, (leaf) => new LifeView(leaf, this));
+    this.registerView(CALENDAR_TYPE, (leaf) => new CalendarView(leaf, this));
     this.addRibbonIcon('orbit', t('Открыть DayPlanet', 'Open DayPlanet'), () => this.guard(this.openDashboard()));
+    this.addRibbonIcon('calendar-range', t('Календарь DayPlanet', 'DayPlanet calendar'), () => this.guard(this.openCalendar()));
     this.addSettingTab(new LifeSettingTab(this.app, this));
     this.addCommand({ id: 'open', name: t('Открыть дашборд', 'Open dashboard'), callback: () => this.guard(this.openDashboard()) });
+    this.addCommand({ id: 'calendar', name: t('Открыть календарь', 'Open calendar'), callback: () => this.guard(this.openCalendar()) });
     this.addCommand({ id: 'update', name: t('Обновить: прочитать новые записи', 'Update: read new entries'), callback: () => this.guard(this.reader.update()) });
     this.addBlock('', (source, container) => {
       const review = parseReview(source);
@@ -60,7 +65,7 @@ export default class DayPlanetPlugin extends Plugin {
   async changeLanguage(language: LanguageChoice): Promise<void> {
     setLanguage(languageFrom(language, getLanguage()));
     await this.saveSettings({ language });
-    await Promise.all(this.views().map(async (view) => { await view.onClose(); await view.onOpen(); }));
+    await Promise.all([...this.views(), ...this.calendars()].map(async (view) => { await view.onClose(); await view.onOpen(); }));
   }
 
   /** Notes written when the project was called LifeExe are drawn too. */
@@ -76,6 +81,9 @@ export default class DayPlanetPlugin extends Plugin {
     this.registerEvent(vault.on('modify', onChange));
     this.registerEvent(vault.on('delete', onChange));
     this.registerEvent(vault.on('rename', refresh));
+    this.registerEvent(workspace.on('file-open', (file) => {
+      if (file && this.settings.dateNotes) this.guard(dateNewNote(this.app, this.store, file, this.settings.dayStartHour));
+    }));
     this.registerEvent(workspace.on('editor-change', () => this.views().forEach((view) => view.notifyWriting())));
     this.registerInterval(window.setInterval(() => {
       const today = this.store.today();
@@ -89,12 +97,19 @@ export default class DayPlanetPlugin extends Plugin {
     return this.app.workspace.getLeavesOfType(VIEW_TYPE).map((leaf) => leaf.view).filter((view): view is LifeView => view instanceof LifeView);
   }
 
-  private async refreshViews(): Promise<void> { await Promise.all(this.views().map((view) => view.refresh())); }
+  private calendars(): CalendarView[] {
+    return this.app.workspace.getLeavesOfType(CALENDAR_TYPE).map((leaf) => leaf.view).filter((view): view is CalendarView => view instanceof CalendarView);
+  }
 
-  private async openDashboard(): Promise<void> {
+  private async refreshViews(): Promise<void> { await Promise.all([...this.views(), ...this.calendars()].map((view) => view.refresh())); }
+
+  private openDashboard(): Promise<void> { return this.openView(VIEW_TYPE); }
+  openCalendar(): Promise<void> { return this.openView(CALENDAR_TYPE); }
+
+  private async openView(type: string): Promise<void> {
     const { workspace } = this.app;
-    const leaf = workspace.getLeavesOfType(VIEW_TYPE)[0] ?? workspace.getLeaf('tab');
-    await leaf.setViewState({ type: VIEW_TYPE, active: true });
+    const leaf = workspace.getLeavesOfType(type)[0] ?? workspace.getLeaf('tab');
+    await leaf.setViewState({ type, active: true });
     await workspace.revealLeaf(leaf);
   }
 }

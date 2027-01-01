@@ -1,0 +1,46 @@
+/* Достижения: awards around the planet and a shelf under it */
+/* Layers inside stay inside: the header of the page is above all of them */
+.lx-awards { isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--screen, 0); padding-top: 14px; margin-bottom: 24px; }
+.lx-award-head, .lx .lx-award-form, .lx-trophies { width: min(1080px, 100% - 56px); margin-inline: auto; }
+/* Over the sky, which would cut the frame around what is focused */
+.lx-award-head, .lx-award-form { position: relative; z-index: 2; }
+.lx-award-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
+.lx .lx-award-form { margin-top: 16px; margin-bottom: 0; }
+.lx .lx-award-form input[type='month'] { flex: 0 1 170px; min-width: 150px; color-scheme: dark; }
+.lx-award-form .lx-note { flex-basis: 100%; }
+.lx-award-form .lx-note:empty { display: none; }
+.lx-award-kinds { display: flex; gap: 6px; }
+.lx .lx-award-kinds button { display: grid; place-items: center; width: 42px; height: 36px; border: var(--border); background: var(--bg); }
+.lx .lx-award-kinds button:hover { border-color: var(--ink-2); }
+.lx .lx-award-kinds button[aria-pressed='true'] { border-color: var(--ink); background: var(--panel); }
+.lx-award-kinds canvas { width: 34px; height: 32px; image-rendering: pixelated; }
+
+.lx-award-sky { position: relative; flex: 1; min-height: 480px; max-height: 720px; overflow: hidden; touch-action: pan-y; user-select: none; }
+.lx-award-sky > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lx-award-names { position: absolute; inset: 0; pointer-events: none; }
+.lx .lx-award-name { position: absolute; top: 0; left: 0; display: grid; justify-items: center; min-width: 64px; max-width: 168px; font-size: 13px; line-height: 1.35; text-align: center; pointer-events: auto; transition: none; }
+.lx-award-name > span { padding: 1px 7px; background: var(--bg); text-wrap: balance; overflow-wrap: anywhere; }
+.lx .lx-award-name:is(:hover, [aria-pressed='true']) > span { background: var(--ink); color: var(--bg); }
+.lx .lx-award-name:focus-visible { outline: none; opacity: 1 !important; z-index: 101 !important; }
+.lx .lx-award-name:focus-visible > span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lx-award-answer { position: absolute; z-index: 1; top: 18px; left: max(28px, 50% - 540px); width: min(330px, 100% - 56px); }
+
+.lx-trophies { display: flex; flex-wrap: wrap; gap: 22px 28px; padding-bottom: 8px; }
+.lx-trophies-year { flex: 0 0 auto; max-width: 100%; }
+.lx .lx-trophies-year h4 { margin: 0 0 8px; }
+/* The plank runs under the pictures, the names hang below it */
+.lx-trophies-row { display: flex; flex-wrap: wrap; row-gap: 14px; }
+.lx .lx-trophies-item { display: grid; justify-items: center; align-content: start; width: 132px; font-size: 13px; line-height: 1.35; text-align: center; color: var(--ink-2); }
+.lx-trophies-item canvas { width: 68px; height: 64px; image-rendering: pixelated; }
+.lx-trophies-item > span { width: 100%; padding: 15px 8px 0; background: linear-gradient(#9C6C48 0 2px, #6C4838 2px 7px, transparent 7px); overflow-wrap: anywhere; }
+.lx .lx-trophies-item:is(:hover, [aria-pressed='true']) { color: var(--ink); }
+.lx-trophies-item:is(:hover, [aria-pressed='true']) canvas { transform: translateY(-4px); }
+.lx-trophies-item canvas { transition: transform 120ms; }
+@container (max-width: 719px) {
+  .lx-awards { min-height: 0; }
+  .lx-award-head, .lx .lx-award-form, .lx-trophies { width: calc(100% - 32px); }
+  .lx-award-sky { min-height: 400px; }
+  .lx .lx-award-name { max-width: 116px; font-size: 12px; }
+  .lx-award-answer { position: relative; left: auto; top: auto; width: auto; margin: 340px 16px 0; }
+  .lx .lx-trophies-item { width: 110px; }
+}

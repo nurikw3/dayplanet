@@ -1,5 +1,6 @@
 import { ItemView, Notice, type WorkspaceLeaf } from 'obsidian';
 import type DayPlanetPlugin from './main';
+import { ON_ORBIT } from './core/awards';
 import type { Quest } from './core/types';
 import { Dashboard, MAIN_LAYOUT } from './ui/dashboard';
 import { el } from './ui/dom';
@@ -27,6 +28,7 @@ export class LifeView extends ItemView {
     if (plugin.settings.layout !== MAIN_LAYOUT) await plugin.saveSettings({ layout: MAIN_LAYOUT });
     this.dashboard = new Dashboard(await plugin.state(), {
       openDay: (date, quote) => guard(store.openDay(date, quote)),
+      openCalendar: () => guard(plugin.openCalendar()),
       update: () => guard(reader.update()),
       stop: () => reader.stop(),
       writeChapter: (id) => guard(reader.writeChapter(id)),
@@ -41,7 +43,7 @@ export class LifeView extends ItemView {
         remove: async (quest) => {
           await store.removeQuest(quest);
           await this.refresh();
-          this.offerUndo(quest, () => guard(store.restoreQuest(quest).then(() => this.refresh())));
+          this.offerQuestUndo(quest, () => guard(store.restoreQuest(quest).then(() => this.refresh())));
         },
         openFile: () => guard(store.openQuests()),
       },
@@ -58,12 +60,32 @@ export class LifeView extends ItemView {
         show: (goal) => guard(plugin.saveSettings({ title: goal.id })),
         openFile: () => guard(store.openGoals()),
       },
+      awards: {
+        add: async (input) => {
+          const id = await store.addAward(input);
+          const { orbit } = plugin.settings;
+          // With a choice of one's own a new award would not be seen: it takes the first place.
+          if (orbit.length) await plugin.saveSettings({ orbit: [id, ...orbit].slice(0, ON_ORBIT) });
+          else await this.refresh();
+          return id;
+        },
+        remove: async (award) => {
+          await store.removeAward(award);
+          await this.refresh();
+          this.offerUndo(t(`«${award.text}» удалено. `, `"${award.text}" was deleted. `), () => guard(store.restoreAward(award).then(() => this.refresh())));
+        },
+        choose: (orbit) => guard(plugin.saveSettings({ orbit })),
+        openFile: () => guard(store.openAwards()),
+      },
     });
     this.contentEl.append(this.dashboard.root);
   }
 
-  private offerUndo(quest: Quest, restore: () => void): void {
-    const text = quest.repeat ? t(`Квест «${quest.text}» больше не повторяется. `, `The quest "${quest.text}" no longer repeats. `) : quest.done ? t(`Квест «${quest.text}» удалён вместе с опытом за него. `, `The quest "${quest.text}" and its XP are gone. `) : t(`Квест «${quest.text}» удалён. `, `The quest "${quest.text}" was deleted. `);
+  private offerQuestUndo(quest: Quest, restore: () => void): void {
+    this.offerUndo(quest.repeat ? t(`Квест «${quest.text}» больше не повторяется. `, `The quest "${quest.text}" no longer repeats. `) : quest.done ? t(`Квест «${quest.text}» удалён вместе с опытом за него. `, `The quest "${quest.text}" and its XP are gone. `) : t(`Квест «${quest.text}» удалён. `, `The quest "${quest.text}" was deleted. `), restore);
+  }
+
+  private offerUndo(text: string, restore: () => void): void {
     const content = document.createDocumentFragment();
     content.append(text, el('button', { type: 'button', onclick: () => { notice.hide(); restore(); } }, t('Вернуть', 'Undo')));
     const notice = new Notice(content, UNDO_MS);

@@ -35,7 +35,7 @@ describe('removing a quest', () => {
 });
 
 describe('store', () => {
-  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4 } as const;
+  const settings = { folder: 'LifeExe', language: 'auto', layout: 'compact', streakLook: 'rings', title: '', orbit: [], skills: DEFAULT_SKILLS, model: 'sonnet', claudePath: '', dayStartHour: 4, dateNotes: false } as const;
   beforeEach(() => { vi.useFakeTimers({ now: new Date(2027, 0, 1, 20, 0) }); });
 
   test('a quest from the diary leaves the words around it alone, and comes back', async () => {
