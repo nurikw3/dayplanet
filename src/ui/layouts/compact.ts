@@ -90,7 +90,8 @@ export function createCompact(first: DashContext): Layout {
 
   const questRow = (quest: Quest): HTMLElement => {
     const habit = quest.repeat === 'day' && ctx.streaks.habits.find((h) => h.key === habitKey(quest));
-    const mark = quest.done ? null : habit && habit.days > 0 ? t(`стрик ${daysText(habit.days)}`, `streak ${daysText(habit.days)}`) : quest.due && quest.due < ctx.state.today ? t(`с ${formatDay(quest.due)}`, `since ${formatDay(quest.due)}`) : null;
+    // The tick is what the streak grows from, so it stays in sight after it.
+    const mark = habit && habit.days > 0 ? t(`стрик ${daysText(habit.days)}`, `streak ${daysText(habit.days)}`) : !quest.done && quest.due && quest.due < ctx.state.today ? t(`с ${formatDay(quest.due)}`, `since ${formatDay(quest.due)}`) : null;
     const change = (e: Event): void => {
       const box = e.currentTarget as HTMLInputElement;
       ctx.actions.quests.toggle(quest).catch((error: Error) => { box.checked = quest.done; ctx.notify(error.message); });
